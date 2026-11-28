@@ -9,8 +9,8 @@ on:
       - 'normal.json'
       - 'hard.json'
       - 'icon-512.png'
-      - 'fonts/fortnite.otf'
-      - 'fonts/supercell-magic_0.ttf'
+      - 'fonts/sora.otf'
+      - 'fonts/inter.ttf'
       - '.github/workflows/build-apk.yml'
 
 jobs:
