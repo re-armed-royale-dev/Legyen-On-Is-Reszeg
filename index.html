@@ -11,8 +11,8 @@
             theme: {
                 extend: {
                     fontFamily: {
-                        sans: ['SupercellLocal', 'system-ui', 'sans-serif'],
-                        display: ['FortniteLocal', 'SupercellLocal', 'sans-serif']
+                        sans: ['InterLocal', 'system-ui', 'sans-serif'],
+                        display: ['SoraLocal', 'InterLocal', 'sans-serif']
                     },
                     colors: {
                         slate: {50:'#f4f3ff',100:'#ebe9fe',200:'#d9d6fb',300:'#bdb8f0',400:'#9490d1',500:'#6c68ab',600:'#4a468a',700:'#322e6b',800:'#211e50',900:'#14123a',950:'#0a0924'},
@@ -31,15 +31,15 @@
 
         /* SAJÁT BETŰTÍPUSOK – GitHub Pages + Android APK, offline is */
         @font-face {
-            font-family: 'FortniteLocal';
-            src: url('./fonts/fortnite.otf') format('opentype');
+            font-family: 'SoraLocal';
+            src: url('./fonts/sora.ttf') format('opentype');
             font-style: normal;
             font-weight: 900;
             font-display: swap;
         }
         @font-face {
-            font-family: 'SupercellLocal';
-            src: url('./fonts/supercell-magic_0.ttf') format('truetype');
+            font-family: 'InterLocal';
+            src: url('./fonts/inter.ttf') format('truetype');
             font-style: normal;
             font-weight: 400;
             font-display: swap;
@@ -895,7 +895,7 @@
         /* Alapértelmezett: kisebb, normál szövegek */
         html body,
         html body * {
-            font-family: 'SupercellLocal', system-ui, sans-serif !important;
+            font-family: 'InterLocal', system-ui, sans-serif !important;
         }
 
         /* Kiemelt, nagyobb címek és fő játékfeliratok */
@@ -905,7 +905,7 @@
         html body #question-text,
         html body .rgb-title,
         html body #start-bottom-bar > button {
-            font-family: 'FortniteLocal', 'SupercellLocal', sans-serif !important;
+            font-family: 'SoraLocal', 'InterLocal', sans-serif !important;
         }
 
         /* A műszaki FPS-kijelző maradjon monospace */
