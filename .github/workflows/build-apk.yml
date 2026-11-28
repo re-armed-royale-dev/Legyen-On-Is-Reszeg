@@ -9,7 +9,7 @@ on:
       - 'normal.json'
       - 'hard.json'
       - 'icon-512.png'
-      - 'fonts/sora.otf'
+      - 'fonts/sora.ttf'
       - 'fonts/inter.ttf'
       - '.github/workflows/build-apk.yml'
 
