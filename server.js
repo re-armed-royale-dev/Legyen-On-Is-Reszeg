@@ -24,7 +24,7 @@ app.set("trust proxy", 1);
 const server = http.createServer(app);
 
 const io = new Server(server, {
-  cors: { origin: "*" }
+  cors: { origin: "*" }, maxHttpBufferSize: 20 * 1024 * 1024
 });
 
 app.use(express.json({ limit: "2mb" }));
@@ -191,6 +191,7 @@ function sendOnlineRivalQuestion(code, room) {
 
     const safeQuestion = {
       question: question.question,
+      ...question,
       answers: [...question.answers]
     };
 
@@ -198,6 +199,7 @@ function sendOnlineRivalQuestion(code, room) {
       index: room.questionIndex,
       total: room.questions.length,
       question: safeQuestion,
+      name: player.name,
       cups: player.cups,
       opponent: room.players[1 - index]?.name || "Ellenfél",
       opponentCups: room.players[1 - index]?.cups ?? 10,
@@ -287,7 +289,8 @@ function resolveOnlineRivalRound(code, room) {
       opponentCups: opponent.cups,
       opponentName: opponent.name,
       ownBets: player.bets,
-      opponentBets: opponent.bets
+      opponentBets: opponent.bets,
+      players: getOnlineRivalPublicPlayers(room)
     });
   });
 
@@ -540,7 +543,8 @@ io.on("connection", (socket) => {
       });
     }
 
-    let code; do { code = getCode(rooms); } while (onlineRivalRooms.has(code));
+    let code = getCode(rooms);
+    while(onlineRivalRooms.has(code)) code=getCode(rooms);
 
     const room = {
       host: socket.id,
@@ -746,6 +750,7 @@ io.on("connection", (socket) => {
   // Szoba létrehozása
   socket.on("online-rival:create", (data, callback) => {
     data = data || {};
+    if(socket.data.onlineRivalCode) return callback?.({error:"Már szobában vagy."});
 
     if (!validateOnlineRivalQuestions(data.questions)) {
       return callback?.({
@@ -753,7 +758,8 @@ io.on("connection", (socket) => {
       });
     }
 
-    let code; do { code = getCode(onlineRivalRooms); } while (rooms.has(code));
+    let code = getCode(onlineRivalRooms);
+    while(rooms.has(code)) code=getCode(onlineRivalRooms);
 
     const room = {
       host: socket.id,
@@ -795,6 +801,7 @@ io.on("connection", (socket) => {
   socket.on("online-rival:join", (data, callback) => {
     data = data || {};
 
+    if(socket.data.onlineRivalCode) return callback?.({error:"Már szobában vagy."});
     const code = String(data.code || "").trim();
     const room = onlineRivalRooms.get(code);
 
@@ -973,7 +980,7 @@ io.on("connection", (socket) => {
 
     // Minden szabotázs a következő kérdésre érvényes
     if (type === "steal") {
-      player.pendingSteal = true;
+      player.activeSteal = true;
     } else {
       opponent.effects[type] = true;
     }
@@ -989,26 +996,20 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Következő kérdés
+  socket.on("online-rival:refill", (callback) => {
+    const code=socket.data.onlineRivalCode, room=onlineRivalRooms.get(code), p=room?.players.find(p=>p.id===socket.id);
+    if(!p||!room.started||p.ready||(!room.resolved&&p.submitted)||p.cups>2||(p.refills||0)>=2) return callback?.({error:"Most nem tölthetsz újra."});
+    p.cups=10;p.refills=(p.refills||0)+1;
+    io.to(code).emit("online-rival:state",{players:getOnlineRivalPublicPlayers(room)});callback?.({success:true,count:p.refills});
+  });
   socket.on("online-rival:next", (callback) => {
-    const code = socket.data.onlineRivalCode;
-    const room = onlineRivalRooms.get(code);
-
-    if (!room || room.host !== socket.id) {
-      return callback?.({
-        error: "Csak a szoba létrehozója léptethet."
-      });
-    }
-
-    if (!room.resolved) {
-      return callback?.({
-        error: "Még nem válaszolt mindkét játékos."
-      });
-    }
-
+    const code=socket.data.onlineRivalCode, room=onlineRivalRooms.get(code), p=room?.players.find(p=>p.id===socket.id);
+    if(!p||!room.resolved)return callback?.({error:"A kör még nem ért véget."});
+    p.ready=true;callback?.({success:true});
+    if(!room.players.every(p=>p.ready))return;
     room.questionIndex++;
 
-    if (room.questionIndex >= room.questions.length || room.players.some(p => p.cups === 0)) {
+    if (room.questionIndex >= room.questions.length || room.players.some(p=>p.cups===0)) {
       io.to(code).emit("online-rival:finished", {
         players: getOnlineRivalPublicPlayers(room)
       });
@@ -1016,10 +1017,7 @@ io.on("connection", (socket) => {
       clearOnlineRivalTimers(room);
       onlineRivalRooms.delete(code);
 
-      return callback?.({
-        success: true,
-        finished: true
-      });
+      return;
     }
 
     room.resolved = false;
@@ -1028,13 +1026,12 @@ io.on("connection", (socket) => {
       player.submitted = false;
       player.bets = null;
       player.activeSteal = false;
+      player.ready = false;
     }
 
     sendOnlineRivalQuestion(code, room);
 
-    callback?.({
-      success: true
-    });
+
   });
 
   // Kilépés és kapcsolat megszakadása
