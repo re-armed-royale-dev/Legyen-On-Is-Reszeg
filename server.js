@@ -24,7 +24,8 @@ app.set("trust proxy", 1);
 const server = http.createServer(app);
 
 const io = new Server(server, {
-  cors: { origin: "*" }, maxHttpBufferSize: 20 * 1024 * 1024
+  cors: { origin: "*" },
+  maxHttpBufferSize: 20 * 1024 * 1024
 });
 
 app.use(express.json({ limit: "2mb" }));
@@ -153,6 +154,7 @@ function getOnlineRivalPublicPlayers(room) {
   return room.players.map(player => ({
     name: player.name,
     cups: player.cups,
+    refills: player.refills || 0,
     submitted: player.submitted
   }));
 }
@@ -160,6 +162,9 @@ function getOnlineRivalPublicPlayers(room) {
 // ONLINE RIVÁLIS – időzítők törlése
 function clearOnlineRivalTimers(room) {
   if (!room) return;
+
+  clearTimeout(room.refillTimer);
+  room.refillTimer = null;
 
   room.players.forEach(player => {
     if (player.timer) {
@@ -276,6 +281,38 @@ function resolveOnlineRivalRound(code, room) {
 
   if (second.activeSteal && secondCorrect >= 1) {
     first.cups = Math.max(0, first.cups - 1);
+  }
+
+  // =====================================================
+  // ONLINE RIVÁLIS – AUTOMATIKUS POHÁR-ÚJRATÖLTÉS
+  // Ha mindkét játékos elveszíti az összes poharát,
+  // 5 másodperc után automatikusan újratöltjük azokat.
+  // A két újratöltési lehetőség továbbra is érvényes.
+  // =====================================================
+
+  if (room.players.every(p => p.cups === 0)) {
+    room.refillTimer = setTimeout(() => {
+      if (
+        onlineRivalRooms.get(code) !== room ||
+        !room.resolved
+      ) {
+        return;
+      }
+
+      for (const p of room.players) {
+        if (
+          p.cups === 0 &&
+          (p.refills || 0) < 2
+        ) {
+          p.cups = 10;
+          p.refills = (p.refills || 0) + 1;
+        }
+      }
+
+      io.to(code).emit("online-rival:state", {
+        players: getOnlineRivalPublicPlayers(room)
+      });
+    }, 5000);
   }
 
   // Eredmények kiküldése csak mindkét beküldés után
@@ -544,7 +581,10 @@ io.on("connection", (socket) => {
     }
 
     let code = getCode(rooms);
-    while(onlineRivalRooms.has(code)) code=getCode(rooms);
+
+    while (onlineRivalRooms.has(code)) {
+      code = getCode(rooms);
+    }
 
     const room = {
       host: socket.id,
@@ -750,7 +790,12 @@ io.on("connection", (socket) => {
   // Szoba létrehozása
   socket.on("online-rival:create", (data, callback) => {
     data = data || {};
-    if(socket.data.onlineRivalCode) return callback?.({error:"Már szobában vagy."});
+
+    if (socket.data.onlineRivalCode) {
+      return callback?.({
+        error: "Már szobában vagy."
+      });
+    }
 
     if (!validateOnlineRivalQuestions(data.questions)) {
       return callback?.({
@@ -759,7 +804,10 @@ io.on("connection", (socket) => {
     }
 
     let code = getCode(onlineRivalRooms);
-    while(rooms.has(code)) code=getCode(onlineRivalRooms);
+
+    while (rooms.has(code)) {
+      code = getCode(onlineRivalRooms);
+    }
 
     const room = {
       host: socket.id,
@@ -801,7 +849,12 @@ io.on("connection", (socket) => {
   socket.on("online-rival:join", (data, callback) => {
     data = data || {};
 
-    if(socket.data.onlineRivalCode) return callback?.({error:"Már szobában vagy."});
+    if (socket.data.onlineRivalCode) {
+      return callback?.({
+        error: "Már szobában vagy."
+      });
+    }
+
     const code = String(data.code || "").trim();
     const room = onlineRivalRooms.get(code);
 
@@ -856,8 +909,17 @@ io.on("connection", (socket) => {
     });
   });
 
-  // Játék indítása
-  socket.on("online-rival:start", (callback) => {
+  // =====================================================
+  // ONLINE RIVÁLIS – JÁTÉK INDÍTÁSA
+  // A házigazda indításig módosíthatja a kérdéssort.
+  // =====================================================
+
+  socket.on("online-rival:start", (data, callback) => {
+    if (typeof data === "function") {
+      callback = data;
+      data = null;
+    }
+
     const code = socket.data.onlineRivalCode;
     const room = onlineRivalRooms.get(code);
 
@@ -877,6 +939,19 @@ io.on("connection", (socket) => {
       return callback?.({
         error: "A játék már elindult."
       });
+    }
+
+    // Az indításkor kiválasztott kérdéssor véglegesítése
+    if (data) {
+      if (!validateOnlineRivalQuestions(data.questions)) {
+        return callback?.({
+          error: "Érvénytelen kérdéssor."
+        });
+      }
+
+      room.questions = JSON.parse(
+        JSON.stringify(data.questions)
+      );
     }
 
     room.started = true;
@@ -996,20 +1071,92 @@ io.on("connection", (socket) => {
     });
   });
 
+  // =====================================================
+  // ONLINE RIVÁLIS – POHARAK KÉZI ÚJRATÖLTÉSE
+  // =====================================================
+
   socket.on("online-rival:refill", (callback) => {
-    const code=socket.data.onlineRivalCode, room=onlineRivalRooms.get(code), p=room?.players.find(p=>p.id===socket.id);
-    if(!p||!room.started||p.ready||(!room.resolved&&p.submitted)||p.cups>2||(p.refills||0)>=2) return callback?.({error:"Most nem tölthetsz újra."});
-    p.cups=10;p.refills=(p.refills||0)+1;
-    io.to(code).emit("online-rival:state",{players:getOnlineRivalPublicPlayers(room)});callback?.({success:true,count:p.refills});
+    const code = socket.data.onlineRivalCode;
+    const room = onlineRivalRooms.get(code);
+
+    const p = room?.players.find(
+      p => p.id === socket.id
+    );
+
+    if (
+      !p ||
+      !room.started ||
+      p.ready ||
+      (!room.resolved && p.submitted) ||
+      p.cups > 2 ||
+      (p.refills || 0) >= 2
+    ) {
+      return callback?.({
+        error: "Most nem tölthetsz újra."
+      });
+    }
+
+    p.cups = 10;
+    p.refills = (p.refills || 0) + 1;
+
+    io.to(code).emit("online-rival:state", {
+      players: getOnlineRivalPublicPlayers(room)
+    });
+
+    callback?.({
+      success: true,
+      count: p.refills
+    });
   });
+
+  // =====================================================
+  // ONLINE RIVÁLIS – KÖVETKEZŐ KÉRDÉS
+  // Kötelező újratöltés esetén egyik játékos sem
+  // léphet tovább az újratöltés befejezéséig.
+  // =====================================================
+
   socket.on("online-rival:next", (callback) => {
-    const code=socket.data.onlineRivalCode, room=onlineRivalRooms.get(code), p=room?.players.find(p=>p.id===socket.id);
-    if(!p||!room.resolved)return callback?.({error:"A kör még nem ért véget."});
-    p.ready=true;callback?.({success:true});
-    if(!room.players.every(p=>p.ready))return;
+    const code = socket.data.onlineRivalCode;
+    const room = onlineRivalRooms.get(code);
+
+    const p = room?.players.find(
+      p => p.id === socket.id
+    );
+
+    if (!p || !room.resolved) {
+      return callback?.({
+        error: "A kör még nem ért véget."
+      });
+    }
+
+    // Továbbhaladás tiltása, amíg valamelyik játékos
+    // poharai elfogytak, de még van újratöltési lehetősége.
+    if (
+      room.players.some(
+        p => p.cups === 0 && (p.refills || 0) < 2
+      )
+    ) {
+      return callback?.({
+        error: "Előbb újra kell tölteni a poharakat."
+      });
+    }
+
+    p.ready = true;
+
+    callback?.({
+      success: true
+    });
+
+    if (!room.players.every(p => p.ready)) {
+      return;
+    }
+
     room.questionIndex++;
 
-    if (room.questionIndex >= room.questions.length || room.players.some(p=>p.cups===0)) {
+    if (
+      room.questionIndex >= room.questions.length ||
+      room.players.some(p => p.cups === 0)
+    ) {
       io.to(code).emit("online-rival:finished", {
         players: getOnlineRivalPublicPlayers(room)
       });
@@ -1030,8 +1177,6 @@ io.on("connection", (socket) => {
     }
 
     sendOnlineRivalQuestion(code, room);
-
-
   });
 
   // Kilépés és kapcsolat megszakadása
