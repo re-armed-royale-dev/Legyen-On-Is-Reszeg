@@ -1195,6 +1195,7 @@
                 <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); startRivalGame()" class="w-full bg-gradient-to-r from-fuchsia-600 via-purple-600 to-rose-600 hover:from-fuchsia-500 hover:to-rose-500 text-white font-black py-3.5 rounded-xl shadow-lg shadow-fuchsia-600/30 cursor-pointer text-sm">
                     ⚔️ Párbaj Indítása!
                 </button>
+                <button onclick="openOnlineRivalMenu()" class="w-full mt-3 bg-fuchsia-600 text-white font-black py-3 rounded-xl">🌐 Online Rivális</button>
             </div>
 
             <!-- ONLINE RIVÁLIS MENÜ -->
@@ -1218,6 +1219,10 @@
                         🔑 Csatlakozás Szobához
                     </button>
                 </div>
+                <input id="or-name" maxlength="20" placeholder="Játékos neve" class="w-full p-2 mb-2 rounded-xl bg-slate-900" />
+                <div id="or-join" class="hidden flex gap-2 mb-2"><input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="w-full min-w-0 p-2 bg-slate-900 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button></div>
+                <p id="or-error" class="text-rose-300 text-sm" role="status"></p>
+                <div id="or-game" class="hidden space-y-2"><h2 id="or-title" class="font-bold text-lg"></h2><p id="or-score"></p><p id="or-clock"></p><div id="or-answers" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div><div id="or-actions"></div><p id="or-round-status" role="status"></p></div>
                 <div id="online-room-status-area" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-300">
                     <!-- Dinamikus állapot -->
                 </div>
@@ -2425,39 +2430,32 @@ async function verifyActivateKey() {
         }
 
         function closeOnlineRivalMenu() {
+            orLeave();
             document.getElementById('online-rival-menu').classList.add('hidden');
             document.getElementById('rival-menu').classList.remove('hidden');
         }
 
-        function createOnlineRoom() {
-            const statusArea = document.getElementById('online-room-status-area');
-            statusArea.classList.remove('hidden');
-            statusArea.innerHTML = "🔄 Szoba létrehozása a szerveren...";
-            setTimeout(() => {
-                const roomCode = Math.floor(100000 + Math.random() * 900000);
-                statusArea.innerHTML = `✅ Szoba létrehozva!<br>Szobakód: <strong class="text-yellow-400 text-lg">${roomCode}</strong><br><span class="text-xs text-slate-400">Várakozás a csatlakozóra...</span>`;
-            }, 800);
-        }
-
-        function showJoinRoomInput() {
-            const statusArea = document.getElementById('online-room-status-area');
-            statusArea.classList.remove('hidden');
-            statusArea.innerHTML = `
-                <div class="flex gap-2 mt-1">
-                    <input type="text" id="join-room-code" maxlength="6" placeholder="Szobakód" class="flex-1 bg-slate-950 border border-slate-700 rounded-lg px-3 py-1.5 text-sm text-center font-mono text-yellow-300 outline-none">
-                    <button onclick="joinOnlineRoom()" class="bg-fuchsia-600 hover:bg-fuchsia-500 text-white font-bold px-4 py-1.5 rounded-lg text-xs">Csatlakozás</button>
-                </div>
-            `;
-        }
-
-        function joinOnlineRoom() {
-            const code = document.getElementById('join-room-code').value.trim();
-            if (code.length !== 6) {
-                showFeedback("Hibás szobakód", "A szobakódnak 6 jegyűnek kell lennie!", "⚠️");
-                return;
-            }
-            showFeedback("Csatlakozás", `Csatlakozás a(z) ${code} szobához...`, "🌐");
-        }
+        let orSocket, orHost = false, orCode = '', orBets = [0,0,0,0], orCups = 10, orLocked = true, orQuestion, orUsed = new Set(), orTimer, orBusy = false;
+        const orEl = id => document.getElementById(id);
+        function orStatus(text) { const e = orEl('online-room-status-area'); e.classList.remove('hidden'); e.textContent = text; }
+        function orButton(parent, text, action) { const b = document.createElement('button'); b.className = 'bg-fuchsia-600 text-white font-bold rounded-xl px-3 py-2 m-1'; b.textContent = text; b.onclick = action; parent.append(b); return b; }
+        function orLeave() { clearInterval(orTimer); if(orSocket) { orSocket.removeAllListeners(); orSocket.disconnect(); } orSocket = null; orCode = ''; orBusy = false; orLocked = true; orEl('or-game').classList.add('hidden'); orEl('online-room-status-area').classList.add('hidden'); }
+        function orRequest(event, data, done) { const sock = orSocket; const cb = (err, reply) => { if(sock !== orSocket) return; orBusy = false; if(err || !reply?.success) { orEl('or-error').textContent = reply?.error || 'A szerver nem válaszol. Próbáld újra.'; if(err) { orLeave(); orStatus('Megszakadt a kapcsolat. Hozz létre új szobát.'); } return; } done?.(reply); }; if(data === undefined) sock.timeout(15000).emit(event, cb); else sock.timeout(15000).emit(event,data,cb); }
+        function orLobby(players) { orStatus('Szobakód: '+orCode+' | '+players.map(p=>p.name).join(' – ')+' ('+players.length+'/2)'); if(orHost && players.length===2) orButton(orEl('online-room-status-area'),'Játék indítása',()=>{if(!orBusy){orBusy=true;orRequest('online-rival:start',undefined);}}); }
+        function orConnect() { orLeave(); if(typeof io !== 'function') throw Error('A Socket.IO nem tölthető be. Ellenőrizd az internetet.'); const sock = orSocket = io(QUIZ_API_BASE,{forceNew:true,reconnection:false,timeout:15000}); orUsed = new Set(); orEl('or-error').textContent='';
+            sock.on('online-rival:players', d=>orLobby(d.players));
+            sock.on('online-rival:question', d=>{ orQuestion=d; orCups=d.cups; orBets=[0,0,0,0]; orLocked=false; orBusy=false; orEl('or-game').classList.remove('hidden'); orEl('or-error').textContent=''; orEl('or-round-status').textContent=''; orEl('or-clock').textContent=''; orRender(); clearInterval(orTimer); if(d.effects.timer){const end=Date.now()+10000; const tick=()=>{orEl('or-clock').textContent='Hátralévő idő: '+Math.max(0,Math.ceil((end-Date.now())/1000))+' mp';};tick();orTimer=setInterval(tick,200);} });
+            sock.on('online-rival:submitted',d=>{orEl('or-round-status').textContent='Beküldve: '+d.submittedCount+'/2';});
+            sock.on('online-rival:timeout',()=>{orLocked=true;orRender();orEl('or-round-status').textContent='Lejárt az idő! Automatikus tét.';});
+            sock.on('online-rival:result',d=>{clearInterval(orTimer);orLocked=true;orBets=d.ownBets;orRender();orEl('or-clock').textContent='';orEl('or-round-status').textContent='Helyes válasz: '+orQuestion.question.answers[d.correctIndex]+' | Saját pohár: '+d.remainingGlasses+' | Ellenfél: '+d.opponentCups+' | Ellenfél tétei: '+d.opponentBets.join(', '); if(orHost)orButton(orEl('or-actions'),'Tovább',()=>{if(!orBusy){orBusy=true;orRequest('online-rival:next',undefined);}});});
+            sock.on('online-rival:finished',d=>{orLocked=true;clearInterval(orTimer);orEl('or-actions').replaceChildren(); const [a,b]=d.players;orEl('or-round-status').textContent='Vége! '+(a.cups===b.cups?'Döntetlen':(a.cups>b.cups?a.name:b.name)+' nyert!')+' ('+a.cups+' – '+b.cups+')';});
+            sock.on('online-rival:sabotage-used',d=>{orEl('or-error').textContent=d.playerName+' szabotázst aktivált: '+d.type;});
+            const lost=()=>{orLeave();orStatus('A kapcsolat megszakadt vagy az ellenfél kilépett.');}; sock.on('disconnect',lost);sock.on('online-rival:opponent-left',lost);
+            return new Promise((resolve,reject)=>{sock.once('connect',resolve);sock.once('connect_error',()=>reject(Error('Nem sikerült kapcsolódni a szerverhez.')));}); }
+        async function createOnlineRoom() { if(orBusy || orCode)return; orStatus('Kapcsolódás…'); try { await orConnect(); orBusy=true; orHost=true; if(currentDifficultyKey !== 'custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);} if(!orSocket)return; orRequest('online-rival:create',{name:orEl('or-name').value,questions:questions.map(q=>({question:q.question,answers:q.answers,correct:q.correct}))},d=>{orCode=d.code;orLobby(d.players);}); } catch(e){orLeave();orStatus(e.message);} }
+        function showJoinRoomInput(){if(orCode||orBusy)return;orEl('or-join').classList.remove('hidden');}
+        async function joinOnlineRoom(){if(orBusy||orCode)return;const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}try{await orConnect();orBusy=true;orHost=false;orRequest('online-rival:join',{code,name:orEl('or-name').value},d=>{orCode=d.code;orLobby(d.players);});}catch(e){orLeave();orStatus(e.message);}}
+        function orRender(){const d=orQuestion;orEl('or-title').textContent=(d.index+1)+'/'+d.total+' • '+d.question.question;orEl('or-score').textContent='Saját: '+orCups+' 🍺 | '+d.opponent+': '+d.opponentCups+' 🍺 | Szabad: '+(orCups-orBets.reduce((a,b)=>a+b,0));const grid=orEl('or-answers');grid.replaceChildren();d.question.answers.forEach((answer,i)=>{const card=document.createElement('div');card.className='answer-card p-3 rounded-xl';const label=document.createElement('p');label.textContent='ABCD'[i]+'. '+answer;if(d.effects.blind&&!orLocked)label.className='blinded-answer-text';card.append(label);orButton(card,'−',()=>{if(!orLocked&&!orBusy&&orBets[i]>0){orBets[i]--;orRender();}}).disabled=orLocked;card.append(document.createTextNode(' 🍺 '+orBets[i]+' '));orButton(card,'+',()=>{if(!orLocked&&!orBusy&&orBets.reduce((a,b)=>a+b,0)<orCups){orBets[i]++;orRender();}}).disabled=orLocked;grid.append(card);});const actions=orEl('or-actions');actions.replaceChildren();if(!orLocked){orButton(actions,'Beküldés',()=>{if(orBusy)return;if(orBets.reduce((a,b)=>a+b,0)!==orCups){orEl('or-error').textContent='Helyezd el az összes poharat!';return;}orBusy=true;orRequest('online-rival:submit',{bets:orBets},()=>{orLocked=true;orRender();});});for(const [type,label] of Object.entries({blind:'Vakítás',timer:'10 mp',steal:'Pohár-sózás'})){orButton(actions,label,()=>{if(orBusy||orUsed.has(type))return;orBusy=true;orRequest('online-rival:sabotage',{type},()=>{orUsed.add(type);orRender();});}).disabled=orUsed.has(type);}} }
 
         function openMultiplayerMenu() {
             handleRestrictedAction('code', 'Kód Megadása', () => {
