@@ -3241,6 +3241,51 @@ button, input:where([type='button'], [type='reset'], [type='submit']), ::file-se
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Részeg Kvíz">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <style id="tv-viewport-fix">
+        /* Older TV engines do not understand the inset shorthand. */
+        html.tv-layout .inset-0, html.tv-layout #start-menu-overlay,
+        html.tv-layout #bg-orbs { top: 0; right: 0; bottom: 0; left: 0; }
+        html.tv-layout, html.tv-layout body { margin: 0; max-width: 100%; overflow-x: hidden; }
+        html.tv-layout body { padding: 0 3vw; box-sizing: border-box; }
+        html.tv-layout *, html.tv-layout *:before, html.tv-layout *:after { box-sizing: border-box; }
+        html.tv-layout #start-menu-overlay,
+        html.tv-layout .fixed.inset-0 {
+            position: fixed; top: 0; right: 0; bottom: 0; left: 0;
+            width: 100%; height: 100%; padding: 3vh 4vw;
+            overflow-y: auto; overflow-x: hidden;
+            -webkit-align-items: center; align-items: center;
+        }
+        html.tv-layout #start-menu-overlay > div,
+        html.tv-layout .fixed.inset-0 > div {
+            min-width: 0; max-width: 100%; max-height: 94vh !important;
+            overflow-y: auto; overflow-x: hidden; flex-shrink: 1;
+            margin-top: 0; margin-bottom: 0;
+        }
+        html.tv-layout #settings-menu {
+            width: 24rem; max-width: 92vw; max-height: 94vh;
+            top: 50%; left: 50%; right: auto; bottom: auto;
+            transform: translate(-50%, -50%); overflow-y: auto;
+        }
+        html.tv-layout button, html.tv-layout input, html.tv-layout select,
+        html.tv-layout textarea { min-width: 0; max-width: 100%; }
+        html.tv-layout button { white-space: normal; overflow-wrap: break-word; }
+        html.tv-layout button:focus, html.tv-layout button:hover,
+        html.tv-layout button:active { transform: none !important; scale: 1 !important; }
+        html.tv-layout button:focus { outline: 2px solid #67e8f9; outline-offset: -3px; }
+        html.tv-layout #start-screen, html.tv-layout #game-screen { min-width: 0; max-width: 100%; }
+        html.tv-layout .bg-black\/80 { background-color: rgba(0,0,0,.8); }
+        html.tv-layout .bg-black\/85 { background-color: rgba(0,0,0,.85); }
+        html.tv-layout .bg-black\/60 { background-color: rgba(0,0,0,.6); }
+    </style>
+    <script>
+        (function () {
+            var ua = navigator.userAgent || '';
+            if (/webOS|web0S|NetCast|Smart[- ]?TV|HbbTV|Tizen|AppleTV|tvOS|Android TV|GoogleTV|BRAVIA|Viera|AFT/i.test(ua) ||
+                (typeof legacyTailwind !== 'undefined' && legacyTailwind && screen.width >= 960 && screen.width > screen.height && !/iPad|iPhone|Mobile/i.test(ua))) {
+                document.documentElement.classList.add('tv-layout');
+            }
+        })();
+    </script>
 </head>
 <body class="flex flex-col justify-between selection:bg-yellow-500 selection:text-slate-900" onclick="handleOutsideClick(event)">
 
@@ -7521,5 +7566,12 @@ async function loadDifficulty(diffKey) {
         else init();
     })();
     </script>
+<script>
+(function () {
+    if (!document.documentElement.classList.contains('tv-layout')) return;
+    var overlay = document.getElementById('start-menu-overlay');
+    if (overlay) document.body.appendChild(overlay);
+})();
+</script>
 </body>
 </html>
