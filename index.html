@@ -1219,7 +1219,17 @@
                         🔑 Csatlakozás Szobához
                     </button>
                 </div>
-                <input id="or-name" maxlength="16" placeholder="Játékos neve" class="w-full bg-slate-950 border rounded-xl p-2 mb-2">
+                <input type="text" id="or-name" maxlength="16" placeholder="Játékos neve" oninput="orSaveName()" class="w-full bg-slate-950 border rounded-xl p-2 mb-2">
+                <div id="or-settings" class="mb-3">
+                    <p class="text-xs font-bold uppercase text-slate-400 mb-2">Kérdéssor kiválasztása</p>
+                    <div class="grid grid-cols-3 gap-2 mb-2">
+                        <button id="or-diff-easy" onclick="orSelectDifficulty('easy')" class="bg-emerald-950 border border-emerald-500/60 text-emerald-300 font-bold py-2 text-xs">🟢 Könnyű</button>
+                        <button id="or-diff-normal" onclick="orSelectDifficulty('normal')" class="bg-amber-950 border border-amber-500/60 text-amber-300 font-bold py-2 text-xs">🟡 Normál</button>
+                        <button id="or-diff-hard" onclick="orSelectDifficulty('hard')" class="bg-red-950 border border-red-500/60 text-red-300 font-bold py-2 text-xs">🔴 Nehéz</button>
+                    </div>
+                    <button onclick="showLoadModal()" class="w-full bg-slate-800 border border-yellow-500/40 text-yellow-300 font-bold py-2 px-3 text-xs">📂 Saját kérdéssor betöltése</button>
+                    <p id="or-set-label" class="text-center text-xs text-slate-300 mt-2"></p>
+                </div>
                 <div id="online-room-status-area" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-300">
                     <!-- Dinamikus állapot -->
                 </div>
@@ -2420,6 +2430,8 @@ async function verifyActivateKey() {
         }
 
         function openOnlineRivalMenu() {
+            orEl('or-name').value=lsGetJSON('OnlineRivalName','');
+            orRefreshSettings();
             document.getElementById('online-rival-menu').classList.remove('hidden');
             document.getElementById('rival-menu').classList.add('hidden');
             document.getElementById('singleplayer-menu').classList.add('hidden');
@@ -2435,13 +2447,32 @@ async function verifyActivateKey() {
         let orSocket=null, orActive=false, orHost=false, orCode='', orSeat=1, orWaiting=false, orReady=false;
         const orEl=id=>document.getElementById(id);
         function orStatus(t){const e=orEl('online-room-status-area');e.classList.remove('hidden');e.textContent=t;}
-        function orLeave(){const s=orSocket;orSocket=null;orActive=false;orWaiting=false;orCode='';if(s)s.disconnect();}
+        function orLeave(){const s=orSocket;orSocket=null;orActive=false;orWaiting=false;orCode='';if(s)s.disconnect();orEl('or-name').disabled=false;orEl('or-settings').classList.remove('hidden');orEl('online-room-status-area').classList.add('hidden');}
         function orCall(event,data,done){if(!orSocket || !orSocket.connected){orStatus('Nincs szerverkapcsolat.');return;} const cb=(err,r)=>{if(err||!r?.success){showFeedback('Online Rivális',err?'A szerver nem válaszol.':r?.error||'Hiba','⚠️');if(done)done(false);return;}if(done)done(r);};if(data===undefined)orSocket.timeout(15000).emit('online-rival:'+event,cb);else orSocket.timeout(15000).emit('online-rival:'+event,data,cb);}
-        function orLobby(players){orStatus('Szobakód: '+orCode+' | '+players.map(p=>p.name).join(' – '));if(orHost&&players.length===2){const b=document.createElement('button');b.className='block mx-auto mt-3 bg-fuchsia-600 rounded-xl p-3 font-bold';b.textContent='⚔️ Párbaj indítása';b.onclick=()=>orCall('start');orEl('online-room-status-area').append(b);}}
+        function orSaveName(){lsSetJSON('OnlineRivalName',orEl('or-name').value.trim());}
+        let orLoading=false;
+        function orRefreshSettings(){
+            orEl('or-set-label').textContent='Aktív: '+activeSetName;
+            ['easy','normal','hard'].forEach(k=>{const b=orEl('or-diff-'+k);b.classList.toggle('ring-2',currentDifficultyKey===k);b.classList.toggle('ring-yellow-400',currentDifficultyKey===k);});
+        }
+        async function orSelectDifficulty(k){orLoading=true;try{await selectRivalDifficulty(k);}finally{orLoading=false;orRefreshSettings();}}
+        function orLobby(players){
+            orStatus('');
+            const e=orEl('online-room-status-area');
+            const add=(tag,cls,t)=>{const n=document.createElement(tag);n.className=cls;n.textContent=t;e.append(n);return n;};
+            add('p','text-xs font-bold uppercase text-slate-400','Szobakód');
+            add('p','font-display font-black text-4xl tracking-widest my-2',''+orCode).style.color='#22d3ee';
+            players.forEach((p,i)=>add('p','text-lg font-bold py-1 break-words', (i===0?'🔵 ':'🔴 ')+p.name));
+            if(players.length<2)add('p','text-sm text-slate-400 py-1','⏳ Várakozás a másik játékosra…');
+            add('p','text-sm font-bold mt-2',players.length+'/2 játékos csatlakozott').style.color='#22d3ee';
+            orEl('or-settings').classList.add('hidden');
+            orEl('or-name').disabled=true;
+            if(orHost&&players.length===2){const b=add('button','block w-full mt-3 bg-fuchsia-600 rounded-xl p-3 font-bold','⚔️ Párbaj indítása');b.onclick=()=>orCall('start');}
+        }
         function orConnect(action,data){orLeave();if(typeof io!=='function'){orStatus('A Socket.IO nem tölthető be.');return;}orStatus('Kapcsolódás…');const s=orSocket=io(QUIZ_API_BASE,{reconnection:false,timeout:20000});orHost=action==='create';orSeat=orHost?1:2;s.on('connect',()=>orCall(action,data,r=>{if(r){orCode=r.code;orLobby(r.players);}}));s.on('connect_error',()=>orStatus('Nem érhető el a szerver. Próbáld újra.'));s.on('online-rival:players',r=>orLobby(r.players));s.on('online-rival:question',orQuestion);s.on('online-rival:result',orResult);s.on('online-rival:state',orState);s.on('online-rival:finished',()=>{orReady=false;endRivalMatch();});s.on('online-rival:timeout',()=>{orWaiting=true;stopRivalTimer();});s.on('online-rival:opponent-left',()=>{exitToMenu();showFeedback('Online Rivális','Az ellenfél kilépett.','⚠️');});s.on('disconnect',()=>{if(orSocket===s){exitToMenu();showFeedback('Online Rivális','Megszakadt a kapcsolat.','⚠️');}});}
-        async function createOnlineRoom(){try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(!questions.length)throw Error('Nincs kérdés.');orConnect('create',{name:orEl('or-name').value.trim()||'Játékos 1',questions});}catch(e){orStatus(e.message);}}
-        function showJoinRoomInput(){orStatus('');const e=orEl('online-room-status-area');e.innerHTML='<input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="bg-slate-950 p-2 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button>';}
-        function joinOnlineRoom(){const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}orConnect('join',{code,name:orEl('or-name').value.trim()||'Játékos 2'});}
+        async function createOnlineRoom(){if(orLoading){orStatus('A kérdések betöltése folyamatban…');return;}if(orCode)return;orSaveName();try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(!questions.length)throw Error('Nincs kérdés.');orConnect('create',{name:orEl('or-name').value.trim()||'Játékos 1',questions});}catch(e){orStatus(e.message);}}
+        function showJoinRoomInput(){if(orCode)return;orStatus('');const e=orEl('online-room-status-area');e.innerHTML='<input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="bg-slate-950 p-2 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button>';}
+        function joinOnlineRoom(){orSaveName();const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}orConnect('join',{code,name:orEl('or-name').value.trim()||'Játékos 2'});}
         function orQuestion(r){closeFeedbackModal();closeHulyeVagyokModal();if(!orActive){isRivalMode=orActive=true;rivalPlayers={};for(let i=1;i<=2;i++)rivalPlayers[i]={name:'',glasses:10,bets:[0,0,0,0],lifelines:{fiftyFifty:false,audience:false,hulyeVagyok:false,refillCount:0},sabotagesUsed:{blind:false,timer:false,block5050:false,steal:false},pendingStealActive:false};orEl('start-screen').classList.add('hidden');orEl('game-screen').classList.remove('hidden');orEl('rival-scoreboard').classList.remove('hidden');}orWaiting=false;orReady=false;rivalTurn=orSeat;currentQuestionIndex=r.index;questions=Array(r.total).fill(null);questions[r.index]=r.question;displayedAnswers=r.question.answers.map((text,i)=>({text,isCorrect:i===r.question.correct,hidden:false,audiencePct:null}));rivalPlayers[orSeat].glasses=r.cups;rivalPlayers[3-orSeat].glasses=r.opponentCups;rivalPlayers[orSeat].name=orEscape(r.name);rivalPlayers[3-orSeat].name=orEscape(r.opponent);for(let i=1;i<=2;i++)orEl('rival-p'+i+'-label').textContent=(i===1?'🔵 ':'🔴 ')+(i===orSeat?r.name:r.opponent);rivalPendingSabotages={forP1:{},forP2:{}};rivalPendingSabotages['forP'+orSeat]=r.effects;setupRivalTurnUI();orEl('check-answer-btn').textContent='🔒 Tétek rögzítése';}
         function orEscape(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
         function orSubmit(){if(orWaiting)return;orWaiting=true;stopRivalTimer();orEl('check-answer-btn').disabled=true;orCall('submit',{bets:answerBets,index:currentQuestionIndex},r=>{if(!r){orWaiting=false;orEl('check-answer-btn').disabled=false;}});orEl('rival-turn-badge').textContent='⏳ Várakozás az ellenfélre';}
@@ -2536,6 +2567,7 @@ async function loadDifficulty(diffKey) {
         if (rivalLabelEl) {
             rivalLabelEl.textContent = activeSetName;
         }
+        orRefreshSettings();
 
         // Normál játékmód gombjainak frissítése.
         ["easy", "normal", "hard"].forEach(key => {
@@ -4801,6 +4833,7 @@ async function loadDifficulty(diffKey) {
                 document.getElementById('active-set-label').textContent = `${name} (${questions.length} kérdés)`;
                 const rivalLabelEl = document.getElementById('rival-active-set-label');
                 if (rivalLabelEl) rivalLabelEl.textContent = `${name}`;
+                orRefreshSettings();
                 toggleModal('load-modal', false);
                 showFeedback("Betöltve!", `A(z) <strong>"${name}"</strong> aktív és összekeverve!`, "✅");
             }
