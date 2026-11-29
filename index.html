@@ -1195,7 +1195,7 @@
                 <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); startRivalGame()" class="w-full bg-gradient-to-r from-fuchsia-600 via-purple-600 to-rose-600 hover:from-fuchsia-500 hover:to-rose-500 text-white font-black py-3.5 rounded-xl shadow-lg shadow-fuchsia-600/30 cursor-pointer text-sm">
                     ⚔️ Párbaj Indítása!
                 </button>
-                <button onclick="openOnlineRivalMenu()" class="w-full mt-3 bg-fuchsia-600 text-white font-black py-3 rounded-xl">🌐 Online Rivális</button>
+                <button onclick="openOnlineRivalMenu()" class="w-full mt-2 bg-fuchsia-700 text-white font-bold py-3 rounded-xl">🌐 Online Rivális</button>
             </div>
 
             <!-- ONLINE RIVÁLIS MENÜ -->
@@ -1219,10 +1219,7 @@
                         🔑 Csatlakozás Szobához
                     </button>
                 </div>
-                <input id="or-name" maxlength="20" placeholder="Játékos neve" class="w-full p-2 mb-2 rounded-xl bg-slate-900" />
-                <div id="or-join" class="hidden flex gap-2 mb-2"><input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="w-full min-w-0 p-2 bg-slate-900 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button></div>
-                <p id="or-error" class="text-rose-300 text-sm" role="status"></p>
-                <div id="or-game" class="hidden space-y-2"><h2 id="or-title" class="font-bold text-lg"></h2><p id="or-score"></p><p id="or-clock"></p><div id="or-answers" class="grid grid-cols-1 sm:grid-cols-2 gap-2"></div><div id="or-actions"></div><p id="or-round-status" role="status"></p></div>
+                <input id="or-name" maxlength="16" placeholder="Játékos neve" class="w-full bg-slate-950 border rounded-xl p-2 mb-2">
                 <div id="online-room-status-area" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-300">
                     <!-- Dinamikus állapot -->
                 </div>
@@ -2435,28 +2432,23 @@ async function verifyActivateKey() {
             document.getElementById('rival-menu').classList.remove('hidden');
         }
 
-        let orSocket, orHost = false, orCode = '', orBets = [0,0,0,0], orCups = 10, orLocked = true, orQuestion, orUsed = new Set(), orTimer, orBusy = false;
-        const orEl = id => document.getElementById(id);
-        function orStatus(text) { const e = orEl('online-room-status-area'); e.classList.remove('hidden'); e.textContent = text; }
-        function orButton(parent, text, action) { const b = document.createElement('button'); b.className = 'bg-fuchsia-600 text-white font-bold rounded-xl px-3 py-2 m-1'; b.textContent = text; b.onclick = action; parent.append(b); return b; }
-        function orLeave() { clearInterval(orTimer); if(orSocket) { orSocket.removeAllListeners(); orSocket.disconnect(); } orSocket = null; orCode = ''; orBusy = false; orLocked = true; orEl('or-game').classList.add('hidden'); orEl('online-room-status-area').classList.add('hidden'); }
-        function orRequest(event, data, done) { const sock = orSocket; const cb = (err, reply) => { if(sock !== orSocket) return; orBusy = false; if(err || !reply?.success) { orEl('or-error').textContent = reply?.error || 'A szerver nem válaszol. Próbáld újra.'; if(err) { orLeave(); orStatus('Megszakadt a kapcsolat. Hozz létre új szobát.'); } return; } done?.(reply); }; if(data === undefined) sock.timeout(15000).emit(event, cb); else sock.timeout(15000).emit(event,data,cb); }
-        function orLobby(players) { orStatus('Szobakód: '+orCode+' | '+players.map(p=>p.name).join(' – ')+' ('+players.length+'/2)'); if(orHost && players.length===2) orButton(orEl('online-room-status-area'),'Játék indítása',()=>{if(!orBusy){orBusy=true;orRequest('online-rival:start',undefined);}}); }
-        function orConnect() { orLeave(); if(typeof io !== 'function') throw Error('A Socket.IO nem tölthető be. Ellenőrizd az internetet.'); const sock = orSocket = io(QUIZ_API_BASE,{forceNew:true,reconnection:false,timeout:15000}); orUsed = new Set(); orEl('or-error').textContent='';
-            sock.on('online-rival:players', d=>orLobby(d.players));
-            sock.on('online-rival:question', d=>{ orQuestion=d; orCups=d.cups; orBets=[0,0,0,0]; orLocked=false; orBusy=false; orEl('or-game').classList.remove('hidden'); orEl('or-error').textContent=''; orEl('or-round-status').textContent=''; orEl('or-clock').textContent=''; orRender(); clearInterval(orTimer); if(d.effects.timer){const end=Date.now()+10000; const tick=()=>{orEl('or-clock').textContent='Hátralévő idő: '+Math.max(0,Math.ceil((end-Date.now())/1000))+' mp';};tick();orTimer=setInterval(tick,200);} });
-            sock.on('online-rival:submitted',d=>{orEl('or-round-status').textContent='Beküldve: '+d.submittedCount+'/2';});
-            sock.on('online-rival:timeout',()=>{orLocked=true;orRender();orEl('or-round-status').textContent='Lejárt az idő! Automatikus tét.';});
-            sock.on('online-rival:result',d=>{clearInterval(orTimer);orLocked=true;orBets=d.ownBets;orRender();orEl('or-clock').textContent='';orEl('or-round-status').textContent='Helyes válasz: '+orQuestion.question.answers[d.correctIndex]+' | Saját pohár: '+d.remainingGlasses+' | Ellenfél: '+d.opponentCups+' | Ellenfél tétei: '+d.opponentBets.join(', '); if(orHost)orButton(orEl('or-actions'),'Tovább',()=>{if(!orBusy){orBusy=true;orRequest('online-rival:next',undefined);}});});
-            sock.on('online-rival:finished',d=>{orLocked=true;clearInterval(orTimer);orEl('or-actions').replaceChildren(); const [a,b]=d.players;orEl('or-round-status').textContent='Vége! '+(a.cups===b.cups?'Döntetlen':(a.cups>b.cups?a.name:b.name)+' nyert!')+' ('+a.cups+' – '+b.cups+')';});
-            sock.on('online-rival:sabotage-used',d=>{orEl('or-error').textContent=d.playerName+' szabotázst aktivált: '+d.type;});
-            const lost=()=>{orLeave();orStatus('A kapcsolat megszakadt vagy az ellenfél kilépett.');}; sock.on('disconnect',lost);sock.on('online-rival:opponent-left',lost);
-            return new Promise((resolve,reject)=>{sock.once('connect',resolve);sock.once('connect_error',()=>reject(Error('Nem sikerült kapcsolódni a szerverhez.')));}); }
-        async function createOnlineRoom() { if(orBusy || orCode)return; orStatus('Kapcsolódás…'); try { await orConnect(); orBusy=true; orHost=true; if(currentDifficultyKey !== 'custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);} if(!orSocket)return; orRequest('online-rival:create',{name:orEl('or-name').value,questions:questions.map(q=>({question:q.question,answers:q.answers,correct:q.correct}))},d=>{orCode=d.code;orLobby(d.players);}); } catch(e){orLeave();orStatus(e.message);} }
-        function showJoinRoomInput(){if(orCode||orBusy)return;orEl('or-join').classList.remove('hidden');}
-        async function joinOnlineRoom(){if(orBusy||orCode)return;const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}try{await orConnect();orBusy=true;orHost=false;orRequest('online-rival:join',{code,name:orEl('or-name').value},d=>{orCode=d.code;orLobby(d.players);});}catch(e){orLeave();orStatus(e.message);}}
-        function orRender(){const d=orQuestion;orEl('or-title').textContent=(d.index+1)+'/'+d.total+' • '+d.question.question;orEl('or-score').textContent='Saját: '+orCups+' 🍺 | '+d.opponent+': '+d.opponentCups+' 🍺 | Szabad: '+(orCups-orBets.reduce((a,b)=>a+b,0));const grid=orEl('or-answers');grid.replaceChildren();d.question.answers.forEach((answer,i)=>{const card=document.createElement('div');card.className='answer-card p-3 rounded-xl';const label=document.createElement('p');label.textContent='ABCD'[i]+'. '+answer;if(d.effects.blind&&!orLocked)label.className='blinded-answer-text';card.append(label);orButton(card,'−',()=>{if(!orLocked&&!orBusy&&orBets[i]>0){orBets[i]--;orRender();}}).disabled=orLocked;card.append(document.createTextNode(' 🍺 '+orBets[i]+' '));orButton(card,'+',()=>{if(!orLocked&&!orBusy&&orBets.reduce((a,b)=>a+b,0)<orCups){orBets[i]++;orRender();}}).disabled=orLocked;grid.append(card);});const actions=orEl('or-actions');actions.replaceChildren();if(!orLocked){orButton(actions,'Beküldés',()=>{if(orBusy)return;if(orBets.reduce((a,b)=>a+b,0)!==orCups){orEl('or-error').textContent='Helyezd el az összes poharat!';return;}orBusy=true;orRequest('online-rival:submit',{bets:orBets},()=>{orLocked=true;orRender();});});for(const [type,label] of Object.entries({blind:'Vakítás',timer:'10 mp',steal:'Pohár-sózás'})){orButton(actions,label,()=>{if(orBusy||orUsed.has(type))return;orBusy=true;orRequest('online-rival:sabotage',{type},()=>{orUsed.add(type);orRender();});}).disabled=orUsed.has(type);}} }
-
+        let orSocket=null, orActive=false, orHost=false, orCode='', orSeat=1, orWaiting=false, orReady=false;
+        const orEl=id=>document.getElementById(id);
+        function orStatus(t){const e=orEl('online-room-status-area');e.classList.remove('hidden');e.textContent=t;}
+        function orLeave(){const s=orSocket;orSocket=null;orActive=false;orWaiting=false;orCode='';if(s)s.disconnect();}
+        function orCall(event,data,done){if(!orSocket || !orSocket.connected){orStatus('Nincs szerverkapcsolat.');return;} const cb=(err,r)=>{if(err||!r?.success){showFeedback('Online Rivális',err?'A szerver nem válaszol.':r?.error||'Hiba','⚠️');if(done)done(false);return;}if(done)done(r);};if(data===undefined)orSocket.timeout(15000).emit('online-rival:'+event,cb);else orSocket.timeout(15000).emit('online-rival:'+event,data,cb);}
+        function orLobby(players){orStatus('Szobakód: '+orCode+' | '+players.map(p=>p.name).join(' – '));if(orHost&&players.length===2){const b=document.createElement('button');b.className='block mx-auto mt-3 bg-fuchsia-600 rounded-xl p-3 font-bold';b.textContent='⚔️ Párbaj indítása';b.onclick=()=>orCall('start');orEl('online-room-status-area').append(b);}}
+        function orConnect(action,data){orLeave();if(typeof io!=='function'){orStatus('A Socket.IO nem tölthető be.');return;}orStatus('Kapcsolódás…');const s=orSocket=io(QUIZ_API_BASE,{reconnection:false,timeout:20000});orHost=action==='create';orSeat=orHost?1:2;s.on('connect',()=>orCall(action,data,r=>{if(r){orCode=r.code;orLobby(r.players);}}));s.on('connect_error',()=>orStatus('Nem érhető el a szerver. Próbáld újra.'));s.on('online-rival:players',r=>orLobby(r.players));s.on('online-rival:question',orQuestion);s.on('online-rival:result',orResult);s.on('online-rival:state',orState);s.on('online-rival:finished',()=>{orReady=false;endRivalMatch();});s.on('online-rival:timeout',()=>{orWaiting=true;stopRivalTimer();});s.on('online-rival:opponent-left',()=>{exitToMenu();showFeedback('Online Rivális','Az ellenfél kilépett.','⚠️');});s.on('disconnect',()=>{if(orSocket===s){exitToMenu();showFeedback('Online Rivális','Megszakadt a kapcsolat.','⚠️');}});}
+        async function createOnlineRoom(){try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(!questions.length)throw Error('Nincs kérdés.');orConnect('create',{name:orEl('or-name').value.trim()||'Játékos 1',questions});}catch(e){orStatus(e.message);}}
+        function showJoinRoomInput(){orStatus('');const e=orEl('online-room-status-area');e.innerHTML='<input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="bg-slate-950 p-2 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button>';}
+        function joinOnlineRoom(){const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}orConnect('join',{code,name:orEl('or-name').value.trim()||'Játékos 2'});}
+        function orQuestion(r){closeFeedbackModal();closeHulyeVagyokModal();if(!orActive){isRivalMode=orActive=true;rivalPlayers={};for(let i=1;i<=2;i++)rivalPlayers[i]={name:'',glasses:10,bets:[0,0,0,0],lifelines:{fiftyFifty:false,audience:false,hulyeVagyok:false,refillCount:0},sabotagesUsed:{blind:false,timer:false,block5050:false,steal:false},pendingStealActive:false};orEl('start-screen').classList.add('hidden');orEl('game-screen').classList.remove('hidden');orEl('rival-scoreboard').classList.remove('hidden');}orWaiting=false;orReady=false;rivalTurn=orSeat;currentQuestionIndex=r.index;questions=Array(r.total).fill(null);questions[r.index]=r.question;displayedAnswers=r.question.answers.map((text,i)=>({text,isCorrect:i===r.question.correct,hidden:false,audiencePct:null}));rivalPlayers[orSeat].glasses=r.cups;rivalPlayers[3-orSeat].glasses=r.opponentCups;rivalPlayers[orSeat].name=orEscape(r.name);rivalPlayers[3-orSeat].name=orEscape(r.opponent);for(let i=1;i<=2;i++)orEl('rival-p'+i+'-label').textContent=(i===1?'🔵 ':'🔴 ')+(i===orSeat?r.name:r.opponent);rivalPendingSabotages={forP1:{},forP2:{}};rivalPendingSabotages['forP'+orSeat]=r.effects;setupRivalTurnUI();orEl('check-answer-btn').textContent='🔒 Tétek rögzítése';}
+        function orEscape(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+        function orSubmit(){if(orWaiting)return;orWaiting=true;stopRivalTimer();orEl('check-answer-btn').disabled=true;orCall('submit',{bets:answerBets,index:currentQuestionIndex},r=>{if(!r){orWaiting=false;orEl('check-answer-btn').disabled=false;}});orEl('rival-turn-badge').textContent='⏳ Várakozás az ellenfélre';}
+        function orResult(r){stopRivalTimer();closeHulyeVagyokModal();orWaiting=false;isRoundChecked=true;const own=rivalPlayers[orSeat],opp=rivalPlayers[3-orSeat];own.bets=r.ownBets;opp.bets=r.opponentBets;own.glasses=r.remainingGlasses;opp.glasses=r.opponentCups;displayedAnswers.forEach((a,i)=>{a.isCorrect=i===r.correctIndex;a.hidden=false;});rivalActiveBlind=false;totalGlasses=own.glasses+opp.glasses;answerBets=own.bets.map((n,i)=>n+opp.bets[i]);orEl('rival-sabotage-bar').classList.add('hidden');orEl('rival-blind-reveal-bar').classList.add('hidden');renderGameUI();orEl('check-answer-btn').classList.add('hidden');orEl('clear-bets-btn').classList.add('hidden');orEl('next-question-btn').classList.remove('hidden');orEl('next-question-btn').textContent='➡️ Következő kérdés';orEl('rival-turn-badge').textContent='⚔️ Kör Eredménye';orState({players:r.players});playSuccessSound();showFeedback('⚔️ Párbaj Felfedés!',rivalPlayers[1].name+': '+rivalPlayers[1].glasses+' 🍷<br>'+rivalPlayers[2].name+': '+rivalPlayers[2].glasses+' 🍷','🍻');}
+        function orState(r){if(!orActive||!r.players)return;r.players.forEach((p,i)=>{rivalPlayers[i+1].glasses=p.cups;orEl('rival-p'+(i+1)+'-glasses').textContent=p.cups+' 🍷';});}
+        function orNext(){if(orReady)return;orReady=true;orCall('next',undefined,r=>{if(!r)orReady=false;});orEl('next-question-btn').textContent='⏳ Várakozás az ellenfélre';}
+        function orRefill(){orCall('refill',undefined,r=>{if(!r)return;lifelines.refillCount=r.count;rivalPlayers[orSeat].lifelines.refillCount=r.count;totalGlasses=10;updateRefillUI();if(!isRoundChecked)renderGameUI();});}
         function openMultiplayerMenu() {
             handleRestrictedAction('code', 'Kód Megadása', () => {
                 document.getElementById('multiplayer-menu').classList.remove('hidden');
@@ -2467,6 +2459,7 @@ async function verifyActivateKey() {
         }
 
         function backToMainStartMenu() {
+            if(orSocket&&!orActive)orLeave();
             document.getElementById('singleplayer-menu').classList.add('hidden');
             document.getElementById('multiplayer-menu').classList.add('hidden');
             document.getElementById('rival-menu').classList.add('hidden');
@@ -3275,6 +3268,7 @@ async function loadDifficulty(diffKey) {
             });
 
             const checkBtn = document.getElementById('check-answer-btn');
+            checkBtn.disabled=false;
             checkBtn.classList.remove('hidden');
             checkBtn.textContent = rivalTurn === 1 ? '🔒 Tétek rögzítése (Átadás)' : '⚔️ Párbaj Felfedése!';
             document.getElementById('clear-bets-btn').classList.remove('hidden');
@@ -3302,6 +3296,7 @@ async function loadDifficulty(diffKey) {
 
             if (activePlayer.sabotagesUsed[type]) return;
 
+            if(orActive){if(orWaiting)return;orCall("sabotage",{type},r=>{if(r){activePlayer.sabotagesUsed[type]=true;const b=orEl("sabotage-"+type);b.disabled=true;b.classList.add("lifeline-used");playDrinkSound();showFeedback("😈 Szívatás elküldve!","A szabotázs aktiválva.","🔥");}});return;}
             activePlayer.sabotagesUsed[type] = true;
             const btn = document.getElementById(`sabotage-${type}`);
             if (btn) {
@@ -3810,13 +3805,14 @@ async function loadDifficulty(diffKey) {
         }
 
         function checkAnswer() {
-            if (isRoundChecked) return;
+            if (isRoundChecked || (orActive && orWaiting)) return;
             const placedTotal = answerBets.reduce((a, b) => a + b, 0);
             if (placedTotal < totalGlasses) {
                 showFeedback("Még maradt poharad!", `Fel kell helyezned az összes (<strong>${totalGlasses} db</strong>) poharadat!`, "🍷");
                 return;
             }
 
+            if(orActive){orSubmit();return;}
             if (isRivalMode) {
                 stopRivalTimer();
                 rivalPlayers[rivalTurn].bets = [...answerBets];
@@ -3904,6 +3900,7 @@ async function loadDifficulty(diffKey) {
         }
 
         function nextQuestion() {
+            if(orActive){orNext();return;}
             if (isRivalMode) {
                 const p1 = rivalPlayers[1];
                 const p2 = rivalPlayers[2];
@@ -4098,6 +4095,7 @@ async function loadDifficulty(diffKey) {
         }
 
         function refillGlasses(btn) {
+            if(orActive){if(!orWaiting&&!orReady)orRefill();return;}
             if (lifelines.refillCount >= 2) {
                 showFeedback("Már felhasználtad mindkét alkalommal!", "A poharak újratöltése már kétszer felhasználásra került.", "🍷");
                 return;
@@ -4833,6 +4831,7 @@ async function loadDifficulty(diffKey) {
         }
 
         function exitToMenu() {
+            orLeave();
             stopHulyeTimer();
             stopRivalTimer();
             isRivalMode = false;
