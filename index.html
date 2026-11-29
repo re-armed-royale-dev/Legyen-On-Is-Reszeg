@@ -915,7 +915,7 @@
                 <span class="text-xs font-bold text-slate-200">🎵 Háttérzene (Music)</span>
                 <div class="flex items-center gap-2">
                     <span id="music-vol-label" class="text-xs font-mono font-bold text-yellow-400">20%</span>
-                    <button id="music-toggle-btn" onclick="toggleMusic()" class="text-xs px-2.5 py-1 rounded-lg font-bold bg-red-600 text-white cursor-pointer">KI</button>
+                    <button id="music-toggle-btn" onclick="withButtonSound(() => toggleMusic())" class="text-xs px-2.5 py-1 rounded-lg font-bold bg-red-600 text-white cursor-pointer">KI</button>
                 </div>
             </div>
             <input type="range" id="music-volume" min="0" max="1" step="0.05" value="0.2" oninput="updateMusicVolume(this.value)" class="w-full accent-yellow-400 cursor-pointer">
@@ -966,7 +966,7 @@
             </div>
 
             <div class="flex flex-col gap-2">
-                <button onclick="verifyActivateKey()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg">
+                <button onclick="withButtonSound(() => verifyActivateKey())" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-3.5 rounded-xl text-sm cursor-pointer shadow-lg">
                     ✅ Kulcs aktiválása
                 </button>
                 <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); toggleModal('activate-key-modal', false)" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-xs cursor-pointer">
@@ -1041,7 +1041,7 @@
 
             <div class="mb-5 flex items-center justify-between bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
                 <span class="text-xs font-bold text-slate-200">📈 Show FPS</span>
-                <button id="gfx-showfps-btn" onclick="toggleShowFps()" class="text-xs px-2.5 py-1 rounded-lg font-bold bg-red-600 text-white cursor-pointer">KI</button>
+                <button id="gfx-showfps-btn" onclick="withButtonSound(() => toggleShowFps())" class="text-xs px-2.5 py-1 rounded-lg font-bold bg-red-600 text-white cursor-pointer">KI</button>
             </div>
 
             <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); closeGraphicsModal()" class="w-full bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs py-3 rounded-xl cursor-pointer">
@@ -1195,7 +1195,7 @@
                 <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); startRivalGame()" class="w-full bg-gradient-to-r from-fuchsia-600 via-purple-600 to-rose-600 hover:from-fuchsia-500 hover:to-rose-500 text-white font-black py-3.5 rounded-xl shadow-lg shadow-fuchsia-600/30 cursor-pointer text-sm">
                     ⚔️ Párbaj Indítása!
                 </button>
-                <button onclick="openOnlineRivalMenu()" class="w-full mt-2 bg-fuchsia-700 text-white font-bold py-3 rounded-xl">🌐 Online Rivális</button>
+                <button onclick="withButtonSound(() => openOnlineRivalMenu())" class="w-full mt-2 bg-fuchsia-700 text-white font-bold py-3 rounded-xl">🌐 Online Rivális</button>
             </div>
 
             <!-- ONLINE RIVÁLIS MENÜ -->
@@ -1204,7 +1204,7 @@
                     <span class="text-sm font-black uppercase text-fuchsia-400">
                         🌐 Online Rivális 1v1
                     </span>
-                    <button onclick="closeOnlineRivalMenu()" class="text-xs text-slate-400 hover:text-white font-bold">
+                    <button onclick="withButtonSound(() => closeOnlineRivalMenu())" class="text-xs text-slate-400 hover:text-white font-bold">
                         ← Vissza
                     </button>
                 </div>
@@ -1212,10 +1212,10 @@
                     Játssz barátoddal online két különböző telefonon! Hozz létre egy szobát, vagy csatlakozz egy meglévőhöz.
                 </p>
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-2 mb-3">
-                    <button onclick="createOnlineRoom()" class="bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 text-white font-bold py-3 px-4 rounded-xl text-xs shadow-md">
+                    <button onclick="withButtonSound(() => createOnlineRoom())" class="bg-gradient-to-r from-fuchsia-600 to-purple-600 hover:from-fuchsia-500 text-white font-bold py-3 px-4 rounded-xl text-xs shadow-md">
                         🏠 Szoba Létrehozása
                     </button>
-                    <button onclick="showJoinRoomInput()" class="bg-slate-800 hover:bg-slate-700 border border-fuchsia-500/40 text-fuchsia-300 font-bold py-3 px-4 rounded-xl text-xs">
+                    <button onclick="withButtonSound(() => showJoinRoomInput())" class="bg-slate-800 hover:bg-slate-700 border border-fuchsia-500/40 text-fuchsia-300 font-bold py-3 px-4 rounded-xl text-xs">
                         🔑 Csatlakozás Szobához
                     </button>
                 </div>
@@ -1227,7 +1227,7 @@
                         <button id="or-diff-normal" onclick="orSelectDifficulty('normal')" class="bg-amber-950 border border-amber-500/60 text-amber-300 font-bold py-2 text-xs">🟡 Normál</button>
                         <button id="or-diff-hard" onclick="orSelectDifficulty('hard')" class="bg-red-950 border border-red-500/60 text-red-300 font-bold py-2 text-xs">🔴 Nehéz</button>
                     </div>
-                    <button onclick="showLoadModal()" class="w-full bg-slate-800 border border-yellow-500/40 text-yellow-300 font-bold py-2 px-3 text-xs">📂 Saját kérdéssor betöltése (Aktív: <span id="or-set-label" class="text-white"></span>)</button>
+                    <button onclick="withButtonSound(() => showLoadModal())" class="w-full bg-slate-800 border border-yellow-500/40 text-yellow-300 font-bold py-2 px-3 text-xs">📂 Saját kérdéssor betöltése (Aktív: <span id="or-set-label" class="text-white"></span>)</button>
                 </div>
                 <div id="online-room-status-area" class="hidden bg-slate-900 border border-slate-800 rounded-xl p-3 text-center text-xs text-slate-300">
                     <!-- Dinamikus állapot -->
@@ -1318,16 +1318,16 @@
             </div>
 
             <div class="grid grid-cols-2 sm:flex items-center gap-2 w-full md:w-auto">
-                <button id="help-5050" onclick="useFiftyFifty(this)" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Két helytelen válasz eltüntetése">
+                <button id="help-5050" onclick="withButtonSound(() => useFiftyFifty(this))" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Két helytelen válasz eltüntetése">
                     ✂️ Felező
                 </button>
-                <button id="help-audience" onclick="useAudienceHelp(this)" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Közönség százalékos szavazata">
+                <button id="help-audience" onclick="withButtonSound(() => useAudienceHelp(this))" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Közönség százalékos szavazata">
                     📊 Közönség
                 </button>
-                <button id="help-hulye" onclick="openHulyeVagyok()" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Az aktuális kérdés helyes válaszának lekérése">
+                <button id="help-hulye" onclick="withButtonSound(() => openHulyeVagyok())" class="bg-amber-600/90 hover:bg-amber-500 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Az aktuális kérdés helyes válaszának lekérése">
                     🤖 Hülye Vagyok
                 </button>
-                <button id="help-refill" onclick="refillGlasses(this)" class="bg-red-700/90 hover:bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Maximum 2 alkalommal használható (ha ≤ 2 pohár maradt)">
+                <button id="help-refill" onclick="withButtonSound(() => refillGlasses(this))" class="bg-red-700/90 hover:bg-red-600 text-white text-xs sm:text-sm font-bold px-3 py-2.5 rounded-xl border border-amber-400/50 cursor-pointer" title="Maximum 2 alkalommal használható (ha ≤ 2 pohár maradt)">
                     🍷 Poharak Újratöltése (<span id="refill-count">2</span>/2)
                 </button>
             </div>
@@ -1382,13 +1382,13 @@
             </div>
 
             <div class="flex flex-col sm:flex-row items-center justify-center gap-3">
-                <button id="clear-bets-btn" onclick="returnAllCupsToTray()" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 px-5 rounded-xl border border-slate-600 text-sm cursor-pointer">
+                <button id="clear-bets-btn" onclick="withButtonSound(() => returnAllCupsToTray())" class="w-full sm:w-auto bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-3 px-5 rounded-xl border border-slate-600 text-sm cursor-pointer">
                     ↩️ Poharak visszavétele
                 </button>
-                <button id="check-answer-btn" onclick="checkAnswer()" class="w-full sm:w-auto flex-1 max-w-md bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white font-black text-base sm:text-lg py-3.5 px-8 rounded-xl shadow-lg shadow-emerald-600/25 cursor-pointer">
+                <button id="check-answer-btn" onclick="withButtonSound(() => checkAnswer())" class="w-full sm:w-auto flex-1 max-w-md bg-gradient-to-r from-emerald-600 to-green-500 hover:from-emerald-500 hover:to-green-400 text-white font-black text-base sm:text-lg py-3.5 px-8 rounded-xl shadow-lg shadow-emerald-600/25 cursor-pointer">
                     ✅ Ellenőrzés
                 </button>
-                <button id="next-question-btn" onclick="nextQuestion()" class="hidden w-full sm:w-auto flex-1 max-w-md bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 font-black text-base sm:text-lg py-3.5 px-8 rounded-xl shadow-lg shadow-yellow-500/25 cursor-pointer">
+                <button id="next-question-btn" onclick="withButtonSound(() => nextQuestion())" class="hidden w-full sm:w-auto flex-1 max-w-md bg-gradient-to-r from-yellow-500 to-amber-500 hover:from-yellow-400 hover:to-amber-400 text-slate-950 font-black text-base sm:text-lg py-3.5 px-8 rounded-xl shadow-lg shadow-yellow-500/25 cursor-pointer">
                     ➡️ Következő kérdés
                 </button>
             </div>
@@ -1613,7 +1613,7 @@
             </div>
             <div id="chat-content" class="bg-slate-950 border border-slate-800 rounded-2xl p-4 min-h-[150px] max-h-60 overflow-y-auto space-y-2.5 text-sm mb-4"></div>
             <div class="flex flex-col gap-2">
-                <button id="ask-current-q-btn" onclick="revealCurrentQuestionAnswer()" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-3.5 px-4 rounded-xl shadow-lg cursor-pointer">
+                <button id="ask-current-q-btn" onclick="withButtonSound(() => revealCurrentQuestionAnswer())" class="w-full bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 font-black py-3.5 px-4 rounded-xl shadow-lg cursor-pointer">
                     💡 Válasz lekérése
                 </button>
                 <button onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); closeHulyeVagyokModal()" class="w-full bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold py-2.5 rounded-xl text-xs cursor-pointer">Bezárás</button>
@@ -1894,6 +1894,7 @@
             forP2: { blind: false, timer: false, block5050: false }
         };
         let rivalActiveBlind = false;
+        let rivalBlindDeadline = 0, rivalBlindInterval = null;
         let rivalActiveBlock5050 = false;
         let rivalTimerInterval = null;
         let rivalSecondsLeft = 10;
@@ -2447,7 +2448,7 @@ async function verifyActivateKey() {
         let orSocket=null, orActive=false, orHost=false, orCode='', orSeat=1, orWaiting=false, orReady=false;
         const orEl=id=>document.getElementById(id);
         function orStatus(t){const e=orEl('online-room-status-area');e.classList.remove('hidden');e.textContent=t;}
-        function orLeave(){orLobbyRequest++;orClearRefill();const s=orSocket;orSocket=null;orActive=false;orWaiting=false;orCode='';if(s)s.disconnect();orEl('or-name').disabled=false;orEl('or-settings').classList.remove('hidden');orEl('online-room-status-area').classList.add('hidden');}
+        function orLeave(){stopRivalBlindWindow();orLobbyRequest++;orClearRefill();const s=orSocket;orSocket=null;orActive=false;orWaiting=false;orCode='';if(s)s.disconnect();orEl('or-name').disabled=false;orEl('or-settings').classList.remove('hidden');orEl('online-room-status-area').classList.add('hidden');}
         function orCall(event,data,done){if(!orSocket || !orSocket.connected){orStatus('Nincs szerverkapcsolat.');return;} const source=orSocket; const cb=(err,r)=>{if(orSocket!==source)return;if(err||!r?.success){showFeedback('Online Rivális',err?'A szerver nem válaszol.':r?.error||'Hiba','⚠️');if(done)done(false);return;}if(done)done(r);};if(data===undefined)orSocket.timeout(15000).emit('online-rival:'+event,cb);else orSocket.timeout(15000).emit('online-rival:'+event,data,cb);}
         function orSaveName(){lsSetJSON('OnlineRivalName',orEl('or-name').value.trim());}
         let orLoading=false, orLobbyRequest=0;
@@ -2467,16 +2468,16 @@ async function verifyActivateKey() {
             add('p','text-sm font-bold mt-2',players.length+'/2 játékos csatlakozott').style.color='#22d3ee';
             orEl('or-settings').classList.toggle('hidden',!orHost);
             orEl('or-name').disabled=true;
-            if(orHost&&players.length===2){const b=add('button','block w-full mt-3 bg-fuchsia-600 rounded-xl p-3 font-bold','⚔️ Párbaj indítása');b.onclick=async()=>{if(orLoading)return; const source=orSocket; b.disabled=true;try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(orSocket!==source)return;orCall('start',{questions},r=>{if(!r)b.disabled=false;});}catch(e){b.disabled=false;showFeedback('Betöltési hiba',orEscape(e.message),'⚠️');}};}
+            if(orHost&&players.length===2){const b=add('button','block w-full mt-3 bg-fuchsia-600 rounded-xl p-3 font-bold','⚔️ Párbaj indítása');b.onclick=async()=>{playTone(587.33, 'sine', 0.14, 0.12, 'sfx');if(orLoading)return; const source=orSocket; b.disabled=true;try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(orSocket!==source)return;orCall('start',{questions},r=>{if(!r)b.disabled=false;});}catch(e){b.disabled=false;showFeedback('Betöltési hiba',orEscape(e.message),'⚠️');}};}
         }
-        function orConnect(action,data){orLeave();if(action==='join')orEl('or-settings').classList.add('hidden');if(typeof io!=='function'){orStatus('A Socket.IO nem tölthető be.');return;}orStatus('Kapcsolódás…');const s=orSocket=io(QUIZ_API_BASE,{reconnection:false,timeout:20000});orHost=action==='create';orSeat=1;s.on('connect',()=>{if(orSocket===s)orCall(action,data,r=>{if(r){orCode=r.code;orLobby(r.players);}});});s.on('connect_error',()=>{if(orSocket===s)orStatus('Nem érhető el a szerver. Próbáld újra.');});s.on('online-rival:players',r=>{if(orSocket===s)orLobby(r.players);});s.on('online-rival:question',orQuestion);s.on('online-rival:result',orResult);s.on('online-rival:state',orState);s.on('online-rival:finished',()=>{orReady=false;endRivalMatch();});s.on('online-rival:timeout',()=>{orWaiting=true;stopRivalTimer();});s.on('online-rival:opponent-left',()=>{exitToMenu();showFeedback('Online Rivális','Az ellenfél kilépett.','⚠️');});s.on('disconnect',()=>{if(orSocket===s){exitToMenu();showFeedback('Online Rivális','Megszakadt a kapcsolat.','⚠️');}});}
+        function orConnect(action,data){orLeave();if(action==='join')orEl('or-settings').classList.add('hidden');if(typeof io!=='function'){orStatus('A Socket.IO nem tölthető be.');return;}orStatus('Kapcsolódás…');const s=orSocket=io(QUIZ_API_BASE,{reconnection:false,timeout:20000});orHost=action==='create';orSeat=1;s.on('connect',()=>{if(orSocket===s)orCall(action,data,r=>{if(r){orCode=r.code;orLobby(r.players);}});});s.on('connect_error',()=>{if(orSocket===s)orStatus('Nem érhető el a szerver. Próbáld újra.');});s.on('online-rival:players',r=>{if(orSocket===s)orLobby(r.players);});s.on('online-rival:question',orQuestion);s.on('online-rival:result',orResult);s.on('online-rival:state',orState);s.on('online-rival:finished',()=>{orReady=false;endRivalMatch();});s.on('online-rival:timeout',()=>{orWaiting=true;stopRivalBlindWindow();stopRivalTimer();});s.on('online-rival:opponent-left',()=>{exitToMenu();showFeedback('Online Rivális','Az ellenfél kilépett.','⚠️');});s.on('disconnect',()=>{if(orSocket===s){exitToMenu();showFeedback('Online Rivális','Megszakadt a kapcsolat.','⚠️');}});}
         async function createOnlineRoom(){if(orActive)return;orLeave();const request=orLobbyRequest;orEl('or-settings').classList.remove('hidden');if(orLoading){orStatus('A kérdések betöltése folyamatban…');return;}orSaveName();try{if(currentDifficultyKey!=='custom'){await loadBuiltinQuestionFiles(currentDifficultyKey);questions=createNewQuestionSet(currentDifficultyKey);}if(request!==orLobbyRequest)return;if(!questions.length)throw Error('Nincs kérdés.');orConnect('create',{name:orEl('or-name').value.trim()||'Játékos 1',questions});}catch(e){if(request===orLobbyRequest)orStatus(e.message);}}
-        function showJoinRoomInput(){if(orActive)return;orLeave();orEl('or-settings').classList.add('hidden');orStatus('');const e=orEl('online-room-status-area');e.innerHTML='<input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="bg-slate-950 p-2 rounded-xl"><button onclick="joinOnlineRoom()" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button>';}
+        function showJoinRoomInput(){if(orActive)return;orLeave();orEl('or-settings').classList.add('hidden');orStatus('');const e=orEl('online-room-status-area');e.innerHTML='<input id="join-room-code" inputmode="numeric" maxlength="6" placeholder="Szobakód" class="bg-slate-950 p-2 rounded-xl"><button onclick="withButtonSound(() => joinOnlineRoom())" class="bg-fuchsia-600 p-2 rounded-xl">Csatlakozás</button>';}
         function joinOnlineRoom(){orSaveName();const code=orEl('join-room-code').value.trim();if(!/^\d{6}$/.test(code)){orStatus('Hatjegyű kód szükséges.');return;}orConnect('join',{code,name:orEl('or-name').value.trim()||'Játékos 2'});}
         function orQuestion(r){orClearRefill();closeFeedbackModal();closeHulyeVagyokModal();if(!orActive){isRivalMode=orActive=true;rivalPlayers={};for(let i=1;i<=2;i++)rivalPlayers[i]={name:'',glasses:10,bets:[0,0,0,0],lifelines:{fiftyFifty:false,audience:false,hulyeVagyok:false,refillCount:0},sabotagesUsed:{blind:false,timer:false,block5050:false,steal:false},pendingStealActive:false};orEl('start-screen').classList.add('hidden');orEl('game-screen').classList.remove('hidden');orEl('rival-scoreboard').classList.remove('hidden');}orWaiting=false;orReady=false;rivalTurn=orSeat;currentQuestionIndex=r.index;questions=Array(r.total).fill(null);questions[r.index]=r.question;displayedAnswers=r.question.answers.map((text,i)=>({text,isCorrect:i===r.question.correct,hidden:false,audiencePct:null}));rivalPlayers[orSeat].glasses=r.cups;rivalPlayers[3-orSeat].glasses=r.opponentCups;rivalPlayers[orSeat].name=orEscape(r.name);rivalPlayers[3-orSeat].name=orEscape(r.opponent);for(let i=1;i<=2;i++)orEl('rival-p'+i+'-label').textContent=(i===1?'🔵 ':'🔴 ')+(i===orSeat?r.name:r.opponent);rivalPendingSabotages={forP1:{},forP2:{}};rivalPendingSabotages['forP'+orSeat]=r.effects;setupRivalTurnUI();orEl('check-answer-btn').textContent='🔒 Tétek rögzítése';}
         function orEscape(t){return String(t).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
-        function orSubmit(){if(orWaiting)return;orWaiting=true;stopRivalTimer();orEl('check-answer-btn').disabled=true;orCall('submit',{bets:answerBets,index:currentQuestionIndex},r=>{if(!r){orWaiting=false;orEl('check-answer-btn').disabled=false;}});orEl('rival-turn-badge').textContent='⏳ Várakozás az ellenfélre';}
-        function orResult(r){stopRivalTimer();closeHulyeVagyokModal();orWaiting=false;isRoundChecked=true;const own=rivalPlayers[orSeat],opp=rivalPlayers[3-orSeat];own.bets=r.ownBets;opp.bets=r.opponentBets;own.glasses=r.remainingGlasses;opp.glasses=r.opponentCups;displayedAnswers.forEach((a,i)=>{a.isCorrect=i===r.correctIndex;a.hidden=false;});rivalActiveBlind=false;totalGlasses=own.glasses+opp.glasses;answerBets=own.bets.map((n,i)=>n+opp.bets[i]);orEl('rival-sabotage-bar').classList.add('hidden');orEl('rival-blind-reveal-bar').classList.add('hidden');renderGameUI();orEl('check-answer-btn').classList.add('hidden');orEl('clear-bets-btn').classList.add('hidden');orEl('next-question-btn').classList.remove('hidden');orEl('next-question-btn').textContent='➡️ Következő kérdés';orEl('rival-turn-badge').textContent='⚔️ Kör Eredménye';orState({players:r.players});playSuccessSound();if(orCheckRefill(r))return;showFeedback('⚔️ Párbaj Felfedés!',rivalPlayers[1].name+': '+rivalPlayers[1].glasses+' 🍷<br>'+rivalPlayers[2].name+': '+rivalPlayers[2].glasses+' 🍷','🍻');}
+        function orSubmit(){if(orWaiting)return;stopRivalBlindWindow();orWaiting=true;stopRivalTimer();orEl('check-answer-btn').disabled=true;orCall('submit',{bets:answerBets,index:currentQuestionIndex},r=>{if(!r){orWaiting=false;orEl('check-answer-btn').disabled=false;}});orEl('rival-turn-badge').textContent='⏳ Várakozás az ellenfélre';}
+        function orResult(r){stopRivalBlindWindow();stopRivalTimer();closeHulyeVagyokModal();orWaiting=false;isRoundChecked=true;const own=rivalPlayers[orSeat],opp=rivalPlayers[3-orSeat];own.bets=r.ownBets;opp.bets=r.opponentBets;own.glasses=r.remainingGlasses;opp.glasses=r.opponentCups;displayedAnswers.forEach((a,i)=>{a.isCorrect=i===r.correctIndex;a.hidden=false;});rivalActiveBlind=false;totalGlasses=own.glasses+opp.glasses;answerBets=own.bets.map((n,i)=>n+opp.bets[i]);orEl('rival-sabotage-bar').classList.add('hidden');orEl('rival-blind-reveal-bar').classList.add('hidden');renderGameUI();orEl('check-answer-btn').classList.add('hidden');orEl('clear-bets-btn').classList.add('hidden');orEl('next-question-btn').classList.remove('hidden');orEl('next-question-btn').textContent='➡️ Következő kérdés';orEl('rival-turn-badge').textContent='⚔️ Kör Eredménye';orState({players:r.players});playSuccessSound();if(orCheckRefill(r))return;showFeedback('⚔️ Párbaj Felfedés!',rivalPlayers[1].name+': '+rivalPlayers[1].glasses+' 🍷<br>'+rivalPlayers[2].name+': '+rivalPlayers[2].glasses+' 🍷','🍻');}
         function orState(r){if(!orActive||!r.players)return;(orHost?r.players:[...r.players].reverse()).forEach((p,i)=>{rivalPlayers[i+1].glasses=p.cups;if(Number.isInteger(p.refills))rivalPlayers[i+1].lifelines.refillCount=p.refills;orEl('rival-p'+(i+1)+'-glasses').textContent=p.cups+' 🍷';});if(Number.isInteger(r.players[orHost?0:1]?.refills)){lifelines.refillCount=r.players[orHost?0:1].refills;updateRefillUI();}if(orRefillPending&&r.players.every(p=>p.cups>0||(p.refills||0)>=2)){orClearRefill();closeFeedbackModal();} }
         let orRefillPending=false, orRefillTimer=null, orRefillSending=false;
         function orClearRefill(){clearInterval(orRefillTimer);orRefillTimer=null;orRefillPending=false;orRefillSending=false;orEl('next-question-btn').disabled=false;}
@@ -2485,7 +2486,7 @@ async function verifyActivateKey() {
             if(!eligible.some(Boolean))return false;
             orRefillPending=true;orEl('next-question-btn').disabled=true;
             const both=r.players.every(p=>p.cups===0), own=eligible[orHost?0:1];
-            const actions=own?'<button id="or-refill-confirm" onclick="orConfirmRefill()" class="w-full bg-red-600 text-white font-black py-3 rounded-xl">🍷 Poharak újratöltése (10 db)</button>':'<p class="text-slate-300">Várakozás az ellenfél újratöltésére…</p>';
+            const actions=own?'<button id="or-refill-confirm" onclick="withButtonSound(() => orConfirmRefill())" class="w-full bg-red-600 text-white font-black py-3 rounded-xl">🍷 Poharak újratöltése (10 db)</button>':'<p class="text-slate-300">Várakozás az ellenfél újratöltésére…</p>';
             showFeedback(own?'ELFOGYTAK A POHARAID!':'Elfogytak az ellenfél poharai!',(own?'Töltsd újra a poharaidat a folytatáshoz.':'Az ellenfél újratöltésére várunk.')+(both?'<p id="or-refill-countdown" class="text-3xl font-black text-yellow-400 mt-3">5</p>':''),'🍷',null,actions);
             if(both){const deadline=Date.now()+5000;orRefillTimer=setInterval(()=>{const n=Math.max(0,Math.ceil((deadline-Date.now())/1000));const el=orEl('or-refill-countdown');if(el)el.textContent=n;if(!n){clearInterval(orRefillTimer);orRefillTimer=null;}},100);}
             return true;
@@ -2846,7 +2847,16 @@ async function loadDifficulty(diffKey) {
             if (sfxVolLabel) sfxVolLabel.textContent = `${Math.round(sfxVolume * 100)}%`;
         }
 
+        let buttonSfxSerial = 0;
+        function withButtonSound(action) {
+            const before = buttonSfxSerial;
+            try { return action(); } finally {
+                if (before === buttonSfxSerial) playTone(587.33, 'sine', 0.14, 0.12, 'sfx');
+            }
+        }
+
         function playTone(freq, type = 'sine', duration = 0.15, baseVol = 0.12, channel = 'sfx', delay = 0) {
+            if (channel === 'sfx') buttonSfxSerial++;
             if (channel === 'sfx' && !isSfxEnabled) return;
             if (channel === 'music' && !isMusicEnabled) return;
 
@@ -3250,12 +3260,8 @@ async function loadDifficulty(diffKey) {
                 rivalPendingSabotages.forP2 = { blind: false, timer: false, block5050: false };
             }
 
-            const blindBar = document.getElementById('rival-blind-reveal-bar');
-            if (rivalActiveBlind) {
-                blindBar.classList.remove('hidden');
-            } else {
-                blindBar.classList.add('hidden');
-            }
+            stopRivalBlindWindow();
+            if (rivalActiveBlind) startRivalBlindWindow();
 
             document.getElementById('rival-p1-glasses').textContent = `${rivalPlayers[1].glasses} 🍷`;
             document.getElementById('rival-p2-glasses').textContent = `${rivalPlayers[2].glasses} 🍷`;
@@ -3326,10 +3332,32 @@ async function loadDifficulty(diffKey) {
             }
         }
 
-        function unblindRivalAnswers() {
-            rivalActiveBlind = false;
+        function stopRivalBlindWindow() {
+            clearInterval(rivalBlindInterval);
+            rivalBlindInterval = null;
+            rivalBlindDeadline = 0;
             document.getElementById('rival-blind-reveal-bar').classList.add('hidden');
-            playTone(660, 'sine', 0.12, 0.12, 'sfx');
+        }
+
+        function startRivalBlindWindow() {
+            const bar = document.getElementById('rival-blind-reveal-bar');
+            const button = bar.querySelector('button');
+            rivalBlindDeadline = Date.now() + 5000;
+            bar.classList.remove('hidden');
+            const tick = () => {
+                const left = Math.ceil((rivalBlindDeadline - Date.now()) / 1000);
+                if (left <= 0) { stopRivalBlindWindow(); return; }
+                button.textContent = `👁️ Vakítás feloldása (${left} mp)`;
+            };
+            tick();
+            rivalBlindInterval = setInterval(tick, 100);
+        }
+
+        function unblindRivalAnswers() {
+            if (!rivalActiveBlind || !rivalBlindDeadline || Date.now() >= rivalBlindDeadline || isRoundChecked || (orActive && orWaiting)) return;
+            rivalActiveBlind = false;
+            stopRivalBlindWindow();
+            playTone(587.33, 'sine', 0.14, 0.12, 'sfx');
             renderGameUI();
         }
 
@@ -3341,7 +3369,7 @@ async function loadDifficulty(diffKey) {
 
             if (activePlayer.sabotagesUsed[type]) return;
 
-            if(orActive){if(orWaiting)return;orCall("sabotage",{type},r=>{if(r){activePlayer.sabotagesUsed[type]=true;const b=orEl("sabotage-"+type);b.disabled=true;b.classList.add("lifeline-used");playDrinkSound();showFeedback("😈 Szívatás elküldve!","A szabotázs aktiválva.","🔥");}});return;}
+            if(orActive){if(orWaiting)return;playTone(587.33, 'sine', 0.14, 0.12, 'sfx');orCall("sabotage",{type},r=>{if(r){activePlayer.sabotagesUsed[type]=true;const b=orEl("sabotage-"+type);b.disabled=true;b.classList.add("lifeline-used");showFeedback("😈 Szívatás elküldve!","A szabotázs aktiválva.","🔥");}});return;}
             activePlayer.sabotagesUsed[type] = true;
             const btn = document.getElementById(`sabotage-${type}`);
             if (btn) {
@@ -3349,7 +3377,7 @@ async function loadDifficulty(diffKey) {
                 btn.disabled = true;
             }
 
-            playDrinkSound();
+            playTone(587.33, 'sine', 0.14, 0.12, 'sfx');
 
             if (type === 'steal') {
                 activePlayer.pendingStealActive = true;
@@ -3663,7 +3691,7 @@ async function loadDifficulty(diffKey) {
                 let trayHTML = '';
                 for (let i = 0; i < unplaced; i++) {
                     trayHTML += `
-                        <button onclick="addCupToSelected()" title="Pohár elhelyezése" class="p-1 rounded-xl hover:bg-red-500/20 transform hover:scale-110 cursor-pointer">
+                        <button onclick="withButtonSound(() => addCupToSelected())" title="Pohár elhelyezése" class="p-1 rounded-xl hover:bg-red-500/20 transform hover:scale-110 cursor-pointer">
                             ${getRedCupSVG("w-8 h-8 sm:w-9 sm:h-9")}
                         </button>
                     `;
@@ -3756,13 +3784,13 @@ async function loadDifficulty(diffKey) {
                         </div>
                         ${!isRoundChecked ? `
                         <div class="flex items-center gap-1.5 shrink-0" onclick="event.stopPropagation()">
-                            ${currentQ.noAllIn ? '' : `<button onclick="triggerAllIn(${index})" ${allInDisabledAttr} class="${allInBtnClass}" title="${allInTitle}">
+                            ${currentQ.noAllIn ? '' : `<button onclick="withButtonSound(() => triggerAllIn(${index}))" ${allInDisabledAttr} class="${allInBtnClass}" title="${allInTitle}">
                                 ALL IN
                             </button>`}
                             <div class="flex items-center gap-1">
-                                <button onclick="removeCupFromAnswer(${index})" ${stepBtnDisabledAttr} class="w-8 h-8 rounded-lg bg-slate-800 ${!isAllInLocked ? 'hover:bg-red-600' : ''} text-white font-black flex items-center justify-center border border-slate-600 ${stepBtnDisabledClass}">−</button>
+                                <button onclick="withButtonSound(() => removeCupFromAnswer(${index}))" ${stepBtnDisabledAttr} class="w-8 h-8 rounded-lg bg-slate-800 ${!isAllInLocked ? 'hover:bg-red-600' : ''} text-white font-black flex items-center justify-center border border-slate-600 ${stepBtnDisabledClass}">−</button>
                                 <span class="w-6 text-center font-black text-yellow-400 text-sm">${answerBets[index]}</span>
-                                <button onclick="addCupToAnswer(${index})" ${stepBtnDisabledAttr} class="w-8 h-8 rounded-lg bg-slate-800 ${!isAllInLocked ? 'hover:bg-emerald-600' : ''} text-white font-black flex items-center justify-center border border-slate-600 ${stepBtnDisabledClass}">+</button>
+                                <button onclick="withButtonSound(() => addCupToAnswer(${index}))" ${stepBtnDisabledAttr} class="w-8 h-8 rounded-lg bg-slate-800 ${!isAllInLocked ? 'hover:bg-emerald-600' : ''} text-white font-black flex items-center justify-center border border-slate-600 ${stepBtnDisabledClass}">+</button>
                             </div>
                         </div>
                         ` : `
@@ -3859,6 +3887,7 @@ async function loadDifficulty(diffKey) {
 
             if(orActive){orSubmit();return;}
             if (isRivalMode) {
+                stopRivalBlindWindow();
                 stopRivalTimer();
                 rivalPlayers[rivalTurn].bets = [...answerBets];
                 rivalPlayers[rivalTurn].lifelines = { ...lifelines };
