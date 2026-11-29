@@ -540,7 +540,7 @@ io.on("connection", (socket) => {
       });
     }
 
-    const code = getCode(rooms);
+    let code; do { code = getCode(rooms); } while (onlineRivalRooms.has(code));
 
     const room = {
       host: socket.id,
@@ -753,7 +753,7 @@ io.on("connection", (socket) => {
       });
     }
 
-    const code = getCode(onlineRivalRooms);
+    let code; do { code = getCode(onlineRivalRooms); } while (rooms.has(code));
 
     const room = {
       host: socket.id,
@@ -1008,7 +1008,7 @@ io.on("connection", (socket) => {
 
     room.questionIndex++;
 
-    if (room.questionIndex >= room.questions.length) {
+    if (room.questionIndex >= room.questions.length || room.players.some(p => p.cups === 0)) {
       io.to(code).emit("online-rival:finished", {
         players: getOnlineRivalPublicPlayers(room)
       });
