@@ -875,7 +875,119 @@
         /* ULTRA: extra ragyogás */
         html[data-gfx="ultra"] .rgb-title { filter: drop-shadow(0 0 14px rgba(167, 139, 250, 0.55)); }
         html[data-gfx="ultra"] .all-in-btn::after { animation-duration: 1s; }
-    </style>
+    
+        /* =====================================================================
+           ÚJ FŐMENÜ ELRENDEZÉS (Clash Royale stílus) – alsó navigációs sáv, Game Modes panel
+           ===================================================================== */
+        #start-screen { padding-bottom: 8.5rem !important; }
+
+        /* --- Game Modes gomb (zöld, világító, mint az ALL IN) --- */
+        #game-modes-btn {
+            position: relative;
+            display: flex; align-items: center; justify-content: center; gap: .5rem;
+            width: 100%; max-width: 22rem;
+            margin: 1.25rem auto .25rem;
+            padding: .95rem 1.2rem;
+            border-radius: 20px;
+            font-weight: 900; font-size: 1.05rem; color: #ffffff;
+            cursor: pointer; overflow: visible;
+            background: linear-gradient(135deg, #6ee7b7 0%, #10b981 45%, #047857 100%) !important;
+            border: 1.5px solid rgba(255,255,255,.6) !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.5), 0 0 14px rgba(52,211,153,.55) !important;
+        }
+        #game-modes-btn::after {
+            content: ''; position: absolute; inset: -1px; border-radius: inherit; pointer-events: none;
+            box-shadow: 0 0 16px rgba(52,211,153,.95), 0 0 28px rgba(52,211,153,.6);
+            opacity: 0; animation: gmGlow 1.5s infinite ease-in-out;
+        }
+        @keyframes gmGlow { 0%,100% { opacity: 0; } 50% { opacity: 1; } }
+        #game-modes-btn:active { transform: scale(.97); }
+
+        /* --- Game Modes panel --- */
+        #game-modes-panel {
+            display: none; position: fixed; inset: 0; z-index: 46;
+            align-items: center; justify-content: center; padding: 1rem;
+            background: rgba(5,4,20,.8);
+        }
+        #game-modes-panel.open { display: flex; }
+        #game-modes-panel .gmp-box {
+            width: 100%; max-width: 26rem; padding: 1.2rem;
+            border-radius: 30px;
+            background: linear-gradient(160deg, rgba(66,58,155,.75), rgba(18,15,56,.97) 62%);
+            border: 1.5px solid rgba(255,255,255,.2);
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.25), 0 30px 70px rgba(3,2,16,.7);
+        }
+        .gmp-head {
+            display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem;
+            font-weight: 900; font-size: .85rem; letter-spacing: .1em; text-transform: uppercase; color: #6ee7b7;
+        }
+        .gmp-x {
+            width: 2.2rem; height: 2.2rem; border-radius: 9999px; font-size: 1.4rem; line-height: 1; color: #fff;
+            background: rgba(255,255,255,.1); border: 1px solid rgba(255,255,255,.22) !important; cursor: pointer;
+        }
+        .gm-stack { display: flex; flex-direction: column; gap: .85rem; }
+        .gm-stack > button {
+            width: 100% !important; min-height: 4.2rem;
+            display: flex !important; align-items: center; justify-content: center;
+            padding: .9rem 1rem !important; border-radius: 22px !important;
+            font-size: 1.1rem !important; font-weight: 900 !important; color: #fff !important;
+            border: 1.5px solid rgba(255,255,255,.35) !important;
+            background-image: none !important;
+            box-shadow: inset 0 1px 0 rgba(255,255,255,.35), 0 10px 26px rgba(3,2,16,.5) !important;
+            animation: gmIn .5s cubic-bezier(.2,.9,.3,1.15) both;
+        }
+        #single-player-btn { background: linear-gradient(135deg, #06b6d4, #7c3aed) !important; animation-delay: .05s !important; }
+        #rival-menu-btn    { background: linear-gradient(135deg, #7c3aed, #db2777) !important; animation-delay: .16s !important; }
+        #code-entry-btn    { background: linear-gradient(135deg, #f59e0b, #eab308) !important; color: #1c1917 !important; animation-delay: .27s !important; }
+        @keyframes gmIn {
+            from { opacity: 0; transform: translateY(30px) scale(.96); }
+            to   { opacity: 1; transform: none; }
+        }
+
+        /* sorrend: Egyjátékos (felül), Rivális (középen), Kód Megadása (alul) – a régi order-szabályokat felülírjuk */
+        .gm-stack > #single-player-btn { order: 1 !important; }
+        .gm-stack > #rival-menu-btn { order: 2 !important; }
+        .gm-stack > #code-entry-btn { order: 3 !important; }
+
+        /* a régi csempe-leírások (::after) ne jelenjenek meg a módválasztó gombokon */
+        #single-player-btn::after, #rival-menu-btn::after, #code-entry-btn::after,
+        #single-player-btn::before, #rival-menu-btn::before, #code-entry-btn::before {
+            content: none !important; display: none !important;
+        }
+
+        /* --- Almenük (overlay) középen, minden méretben --- */
+        #start-menu-overlay {
+            display: none !important; position: fixed; inset: 0; z-index: 45;
+            align-items: center; justify-content: center; padding: 1rem;
+            background: rgba(5,4,20,.78);
+        }
+        #start-menu-overlay.open { display: flex !important; }
+        #start-menu-overlay > div {
+            width: 100%; max-width: 36rem; margin: 0;
+            max-height: calc(100dvh - 2rem); overflow-y: auto;
+        }
+    
+        /* ===== ALSÓ SÁV (referencia: NOT_FINAL) – Home fül + Coming Soon ===== */
+        
+        #home-tab-bar { position: fixed; z-index: 40; bottom: calc(.75rem + env(safe-area-inset-bottom, 0px)); left: 50%; transform: translateX(-50%); width: calc(100% - 1.5rem); max-width: 42rem; display:flex; align-items:flex-end; gap:4px; padding:6px; border:1px solid rgba(255,255,255,.24); border-radius:24px; background:linear-gradient(180deg,rgba(255,255,255,.15),rgba(255,255,255,.04)),rgba(14,12,43,.86); box-shadow:0 12px 34px rgba(3,2,16,.55); }
+        
+        #home-tab-bar .home-tab { flex:1 1 0; min-width:0; height:58px; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:3px; border:1px solid rgba(255,255,255,.13); border-radius:16px; background:rgba(255,255,255,.06); color:#c7cce5; font-size:12px; font-weight:900; touch-action:manipulation; transition:flex-grow .23s ease,height .23s ease,background .23s ease; }
+        
+        #home-tab-bar .home-tab.selected { flex-grow:1.75; height:76px; color:white; background:linear-gradient(160deg,rgba(34,211,238,.32),rgba(129,140,248,.18)); border-color:rgba(125,211,252,.65); box-shadow:inset 0 1px 5px rgba(255,255,255,.24); }
+        
+        .home-tab-icon { font-size:23px; line-height:1; transition:font-size .23s ease; }
+        
+        .home-tab.selected .home-tab-icon { font-size:34px; }
+        
+        #home-coming-soon { padding:3rem 0; color:#d5d9f4; }
+        
+        #home-coming-soon h2 { font-size:2rem; font-weight:900; }
+        
+        .home-soon-icon { font-size:3rem; margin-bottom:1rem; }
+        
+        #start-screen.home-placeholder > .caret-fix > :not(#home-coming-soon):not(#home-tab-bar):not(#start-menu-overlay) { display:none !important; }
+        @media(prefers-reduced-motion:reduce) { #home-tab-bar .home-tab,.home-tab-icon { transition:none; } #game-modes-btn::after { animation:none; } }
+</style>
     <link rel="apple-touch-icon" href="./icon-512.png">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Részeg Kvíz">
@@ -1097,19 +1209,21 @@
                 Tedd fel a 10 piros poharadat a helyes válaszra! Ami rossz helyre kerül, azt bizony meg kell inni!
             </p>
 
-            <div id="start-bottom-bar" class="grid grid-cols-1 sm:grid-cols-3 gap-3 max-w-2xl mx-auto mb-6">
-                <button id="single-player-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openSinglePlayerMenu()" class="bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-base sm:text-lg py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 cursor-pointer flex items-center justify-center gap-2">
-                    👤 Egyjátékos
-                </button>
-                <button id="rival-menu-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openRivalMenu()" class="bg-gradient-to-r from-purple-700 via-fuchsia-600 to-rose-600 hover:from-purple-600 hover:to-rose-500 text-white font-black text-base sm:text-lg py-4 px-4 rounded-2xl shadow-lg shadow-fuchsia-600/30 border border-fuchsia-400/50 cursor-pointer flex items-center justify-center gap-2">
-                    ⚔️ Rivális (1v1)
-                </button>
-                <button id="code-entry-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openMultiplayerMenu()" class="bg-slate-800 hover:bg-slate-700 border-2 border-yellow-500/60 text-yellow-300 font-black text-base sm:text-lg py-4 px-4 rounded-2xl cursor-pointer flex items-center justify-center gap-2">
-                    🔑 Kód Megadása
-                </button>
+            <button id="game-modes-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openGameModesPanel()">🎮 Game Modes</button>
+            <div id="home-coming-soon" class="hidden" aria-live="polite"><div class="home-soon-icon">🔒</div><h2>Coming Soon</h2><p>Hamarosan érkezik!</p></div>
+            <nav id="home-tab-bar" aria-label="Fő navigáció">
+                <button type="button" class="home-tab" aria-pressed="false" onclick="selectHomeTab(0)"><span class="home-tab-icon" aria-hidden="true">?</span><span>???</span></button>
+                <button type="button" class="home-tab" aria-pressed="false" onclick="selectHomeTab(1)"><span class="home-tab-icon" aria-hidden="true">?</span><span>???</span></button>
+                <button type="button" class="home-tab selected" aria-pressed="true" onclick="selectHomeTab(2)"><span class="home-tab-icon" aria-hidden="true">⌂</span><span>Home</span></button>
+                <button type="button" class="home-tab" aria-pressed="false" onclick="selectHomeTab(3)"><span class="home-tab-icon" aria-hidden="true">?</span><span>???</span></button>
+                <button type="button" class="home-tab" aria-pressed="false" onclick="selectHomeTab(4)"><span class="home-tab-icon" aria-hidden="true">?</span><span>???</span></button>
+            </nav>
+            <div class="mt-6 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-4">
+                <span>20 kérdéses paklik (Automatikusan keverve belépéskor)</span>
+                <span class="font-mono font-bold text-yellow-400">v5.1 First Beta Release!</span>
             </div>
-
-            <div id="start-menu-overlay" onclick="if (event.target === this) backToMainStartMenu()">
+        </div>
+    <div id="start-menu-overlay" onclick="if (event.target === this) backToMainStartMenu()">
             <div id="singleplayer-menu" class="hidden max-w-xl mx-auto bg-slate-950/80 border border-slate-800 rounded-2xl p-4 mb-4">
                 <div class="flex items-center justify-between mb-3">
                     <span class="text-xs font-bold uppercase tracking-wider text-yellow-400">Egyjátékos mód beállításai</span>
@@ -1258,11 +1372,30 @@
 
             </div>
 
-            <div class="mt-6 flex items-center justify-between text-xs text-slate-400 border-t border-slate-800 pt-4">
-                <span>20 kérdéses paklik (Automatikusan keverve belépéskor)</span>
-                <span class="font-mono font-bold text-yellow-400">v5.1 First Beta Release!</span>
+            
+        <!-- GAME MODES PANEL: Egyjátékos (felül), Rivális (középen), Kód Megadása (alul) -->
+        <div id="game-modes-panel">
+            <div class="gmp-box">
+                <div class="gmp-head">
+                    <span>🎮 Game Modes</span>
+                    <button class="gmp-x" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); closeGameModesPanel()" aria-label="Bezárás">×</button>
+                </div>
+                <div class="gm-stack">
+                    <button id="single-player-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openSinglePlayerMenu()" class="bg-gradient-to-r from-red-600 via-red-500 to-amber-500 hover:from-red-500 hover:to-amber-400 text-white font-black text-base sm:text-lg py-4 px-4 rounded-2xl shadow-lg shadow-red-600/30 cursor-pointer flex items-center justify-center gap-2">
+                    👤 Egyjátékos
+                </button>
+                    <button id="rival-menu-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openRivalMenu()" class="bg-gradient-to-r from-purple-700 via-fuchsia-600 to-rose-600 hover:from-purple-600 hover:to-rose-500 text-white font-black text-base sm:text-lg py-4 px-4 rounded-2xl shadow-lg shadow-fuchsia-600/30 border border-fuchsia-400/50 cursor-pointer flex items-center justify-center gap-2">
+                    ⚔️ Rivális (1v1)
+                </button>
+                    <button id="code-entry-btn" onclick="playTone(587.33, 'sine', 0.14, 0.12, 'sfx'); openMultiplayerMenu()" class="bg-slate-800 hover:bg-slate-700 border-2 border-yellow-500/60 text-yellow-300 font-black text-base sm:text-lg py-4 px-4 rounded-2xl cursor-pointer flex items-center justify-center gap-2">
+                    🔑 Kód Megadása
+                </button>
+                </div>
             </div>
         </div>
+
+        <!-- ALSÓ SÁV (Clash Royale stílus): bal 2 ???, közép Home, jobb 2 ??? -->
+        
     </main>
 
     <section id="game-screen" class="hidden flex-1 flex flex-col justify-between max-w-5xl w-full mx-auto px-4 pb-6 pt-2">
@@ -5203,6 +5336,47 @@ async function loadDifficulty(diffKey) {
         if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);
         else init();
     })();
+    </script>
+
+    <script>
+    // ===== ÚJ FŐMENÜ: alsó sáv + Game Modes panel =====
+    (function () {
+        'use strict';
+        const panel = document.getElementById('game-modes-panel');
+        const overlay = document.getElementById('start-menu-overlay');
+        window.openGameModesPanel = function () {
+            backToMainStartMenu();
+            document.getElementById('game-modes-panel').classList.add('open');
+        };
+        window.closeGameModesPanel = function () {
+            document.getElementById('game-modes-panel').classList.remove('open');
+        };
+
+        // Game Modes panel: a három mód gomb után a panel bezárul, a választott menü nyílik
+        panel.querySelectorAll('.gm-stack > button').forEach(b =>
+            b.addEventListener('click', closeGameModesPanel));
+        panel.addEventListener('click', e => { if (e.target === panel) closeGameModesPanel(); });
+
+        // Almenü overlay: akkor látszik, ha bármelyik almenü nyitva van
+        const sync = () => {
+            const any = Array.from(overlay.children).some(c => !c.classList.contains('hidden'));
+            overlay.classList.toggle('open', any);
+        };
+        new MutationObserver(sync).observe(overlay, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        sync();
+    })();
+    </script>
+    <script>
+        function selectHomeTab(index) {
+            playTone(587.33, 'sine', 0.14, 0.12, 'sfx');
+            backToMainStartMenu();
+            document.querySelectorAll('#home-tab-bar .home-tab').forEach((button,i)=>{
+                button.classList.toggle('selected',i===index);
+                button.setAttribute('aria-pressed',String(i===index));
+            });
+            document.getElementById('start-screen').classList.toggle('home-placeholder',index!==2);
+            document.getElementById('home-coming-soon').classList.toggle('hidden',index===2);
+        }
     </script>
 </body>
 </html>
